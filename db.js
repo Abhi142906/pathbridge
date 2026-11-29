@@ -826,6 +826,35 @@ const DEFAULT_APP_PROGRESS = {
   "foundation-merit-tech-grant": { status: "Saved", checkedDocs: ["marksheet"], note: "" }
 };
 
+function buildVideoGuide(opp) {
+  const query = encodeURIComponent(`${opp.title.en} how to apply step by step`);
+  return {
+    duration: "2:15",
+    youtubeSearchUrl: `https://www.youtube.com/results?search_query=${query}`,
+    title: {
+      en: `Step-by-Step Guide: ${opp.title.en}`,
+      hi: `आवेदन वीडियो गाइड: ${opp.title.hi}`
+    },
+    steps: [
+      {
+        time: "0:00",
+        en: `Check eligibility & ${opp.documents[0]?.en || "primary document"} format before starting.`,
+        hi: `आवेदन शुरू करने से पहले पात्रता और ${opp.documents[0]?.hi || "मुख्य दस्तावेज़"} जांचें।`
+      },
+      {
+        time: "0:45",
+        en: `Fill profile details on ${opp.organization.en} portal & upload scanned PDFs (< 200 KB).`,
+        hi: `${opp.organization.hi} पोर्टल पर प्रोफ़ाइल भरें और स्पष्ट PDF अपलोड करें।`
+      },
+      {
+        time: "1:35",
+        en: opp.prepNotes?.expect?.en || "Verify submission receipt and track review status.",
+        hi: opp.prepNotes?.expect?.hi || "आवेदन रसीद सेव करें और स्थिति ट्रैक करें।"
+      }
+    ]
+  };
+}
+
 function ensureColumn(db, tableName, columnName, alterSql) {
   const cols = db.prepare(`PRAGMA table_info(${tableName})`).all();
   if (!cols.some((c) => c.name === columnName)) {
@@ -867,6 +896,7 @@ function initDatabase(dbPath = path.join(__dirname, "pathbridge.db")) {
       preferred_categories_json TEXT NOT NULL DEFAULT '[]',
       summary_json TEXT NOT NULL,
       prep_notes_json TEXT NOT NULL DEFAULT '{}',
+      video_guide_json TEXT NOT NULL DEFAULT '{}',
       documents_json TEXT NOT NULL
     );
 
@@ -920,6 +950,12 @@ function initDatabase(dbPath = path.join(__dirname, "pathbridge.db")) {
   );
   ensureColumn(
     db,
+    "opportunities",
+    "video_guide_json",
+    "ALTER TABLE opportunities ADD COLUMN video_guide_json TEXT NOT NULL DEFAULT '{}';"
+  );
+  ensureColumn(
+    db,
     "applications",
     "note",
     "ALTER TABLE applications ADD COLUMN note TEXT NOT NULL DEFAULT '';"
@@ -936,8 +972,8 @@ function seedOpportunities(db) {
       id, category, category_hi, title_json, organization_json, award_json,
       deadline, eligible_education_json, max_income, preferred_tiers_json,
       desired_skills_json, required_categories_json, preferred_categories_json,
-      summary_json, prep_notes_json, documents_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      summary_json, prep_notes_json, video_guide_json, documents_json
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       category = excluded.category,
       category_hi = excluded.category_hi,
@@ -953,6 +989,7 @@ function seedOpportunities(db) {
       preferred_categories_json = excluded.preferred_categories_json,
       summary_json = excluded.summary_json,
       prep_notes_json = excluded.prep_notes_json,
+      video_guide_json = excluded.video_guide_json,
       documents_json = excluded.documents_json
   `);
 
@@ -973,6 +1010,7 @@ function seedOpportunities(db) {
       JSON.stringify(opp.preferredCategories || []),
       JSON.stringify(opp.summary),
       JSON.stringify(opp.prepNotes || {}),
+      JSON.stringify(opp.videoGuide || buildVideoGuide(opp)),
       JSON.stringify(opp.documents)
     );
   }
@@ -1107,6 +1145,7 @@ function listOpportunitiesWithState(db, studentId = DEFAULT_STUDENT_ID) {
       preferredCategories: row.preferred_categories_json ? JSON.parse(row.preferred_categories_json) : [],
       summary: JSON.parse(row.summary_json),
       prepNotes: row.prep_notes_json ? JSON.parse(row.prep_notes_json) : {},
+      videoGuide: row.video_guide_json ? JSON.parse(row.video_guide_json) : {},
       documents: JSON.parse(row.documents_json),
       application: {
         status: app ? app.status : "Saved",

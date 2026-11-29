@@ -137,7 +137,20 @@ export const I18N = {
     aiSubtitle: "Explains your eligibility, readiness & performance",
     aiPlaceholder: "Ask about eligibility, scores, PwD + Girl schemes, or performance...",
     aiSendBtn: "Ask",
-    aiAskAboutOpp: "Ask AI about this"
+    aiAskAboutOpp: "Ask AI about this",
+    tabEligibility: "Eligibility & What-If",
+    tabDocsPrep: "Docs & Prep",
+    tabVideoApply: "Video Tutorial & Apply",
+    videoTutorialTitle: "Guided Application Tutorial",
+    videoStepLabel: "Step",
+    videoOpenYoutube: "Watch Full Tutorials on YouTube ↗",
+    videoNextStep: "Next Step →",
+    videoPrevStep: "← Prev",
+    videoCustomPlaceholder: "Optional: Paste your YouTube demo link or ID to embed...",
+    videoEmbedBtn: "Embed",
+    impactStrip1: "1 Reusable Profile",
+    impactStrip2: "Explainable 100-Pt Match",
+    impactStrip3: "Guided Video Tutorials"
   },
   hi: {
     appTitle: "ऑपर्च्यून AI (Opportune AI)",
@@ -265,7 +278,20 @@ export const I18N = {
     aiSubtitle: "आपकी पात्रता, तैयारी और प्रदर्शन समझाता है",
     aiPlaceholder: "पात्रता, स्कोर, PwD + छात्रा योजनाओं या प्रदर्शन के बारे में पूछें...",
     aiSendBtn: "पूछें",
-    aiAskAboutOpp: "AI से इस अवसर के बारे में पूछें"
+    aiAskAboutOpp: "AI से इस अवसर के बारे में पूछें",
+    tabEligibility: "पात्रता व What-If",
+    tabDocsPrep: "दस्तावेज़ व सुझाव",
+    tabVideoApply: "वीडियो गाइड व आवेदन",
+    videoTutorialTitle: "चरण-दर-चरण आवेदन वीडियो गाइड",
+    videoStepLabel: "चरण",
+    videoOpenYoutube: "YouTube पर पूरे ट्यूटोरियल देखें ↗",
+    videoNextStep: "अगला चरण →",
+    videoPrevStep: "← पिछला",
+    videoCustomPlaceholder: "वैकल्पिक: अपना YouTube डेमो लिंक या ID पेस्ट करें...",
+    videoEmbedBtn: "चलाएं",
+    impactStrip1: "1 रीयूज़ेबल प्रोफ़ाइल",
+    impactStrip2: "सरल 100-अंक मिलान",
+    impactStrip3: "वीडियो ट्यूटोरियल गाइड"
   }
 };
 
@@ -1089,6 +1115,36 @@ export const OPPORTUNITIES_DATA = [
     ]
   }
 ];
+
+export function getVideoGuide(opp) {
+  if (opp.videoGuide) return opp.videoGuide;
+  const query = encodeURIComponent(`${opp.title.en} how to apply step by step`);
+  return {
+    duration: "2:15",
+    youtubeSearchUrl: `https://www.youtube.com/results?search_query=${query}`,
+    title: {
+      en: `Step-by-Step Guide: ${opp.title.en}`,
+      hi: `आवेदन वीडियो गाइड: ${opp.title.hi}`
+    },
+    steps: [
+      {
+        time: "0:00",
+        en: `Check eligibility & ${opp.documents[0]?.en || "primary document"} format before starting.`,
+        hi: `आवेदन शुरू करने से पहले पात्रता और ${opp.documents[0]?.hi || "मुख्य दस्तावेज़"} जांचें।`
+      },
+      {
+        time: "0:45",
+        en: `Fill profile details on ${opp.organization.en} portal & upload scanned PDFs (< 200 KB).`,
+        hi: `${opp.organization.hi} पोर्टल पर प्रोफ़ाइल भरें और स्पष्ट PDF अपलोड करें।`
+      },
+      {
+        time: "1:35",
+        en: opp.prepNotes?.expect?.en || "Verify submission receipt and track review status.",
+        hi: opp.prepNotes?.expect?.hi || "आवेदन रसीद सेव करें और स्थिति ट्रैक करें।"
+      }
+    ]
+  };
+}
 
 export const THEMES = [
   { id: "paper", label: "Paper", swatch: "#faf9f6" },

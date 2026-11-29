@@ -78,7 +78,7 @@ export default function OpportunityCard({
       <div className="mt-2 border-t border-[var(--border-color)] pt-3">
         <div className="mb-3 flex items-center justify-between text-[0.75rem] text-[var(--text-muted)]">
           <span className="font-mono-num">
-            {readyDocsCount}/{totalDocsCount} {t("docsShortLabel")}
+            {readyDocsCount}/{totalDocsCount} {t("docsShortLabel")} · ▶ {opp.videoGuide?.duration || "2:15"}
           </span>
           <span className={cardState.status !== "Saved" ? "font-semibold text-[var(--success)]" : ""}>
             {cardState.status}

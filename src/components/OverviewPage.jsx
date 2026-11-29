@@ -47,6 +47,12 @@ export default function OverviewPage({
               {t("heroBtnProfile")}
             </button>
           </div>
+
+          <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-[var(--text-muted)]">
+            <span>✓ {t("impactStrip1")}</span>
+            <span>✓ {t("impactStrip2")}</span>
+            <span>✓ {t("impactStrip3")}</span>
+          </div>
         </div>
       </section>
 
