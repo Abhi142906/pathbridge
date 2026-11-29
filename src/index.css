@@ -1,31 +1,93 @@
 @import "tailwindcss";
 
-/* Custom variant for Low-Bandwidth / High-Contrast mode toggled on <body> */
+/* Custom variants for theme modes toggled on <body> */
 @custom-variant high-contrast (&:where(body.high-contrast, body.high-contrast *));
+@custom-variant dark-theme (&:where(body.theme-midnight, body.theme-midnight *));
 
 @layer base {
-  :root {
-    --bg-page: #f4f6f9;
+  /* =========================================================================
+     THEME 1: PAPER (Default Warm Minimalist Editorial)
+     ========================================================================= */
+  :root,
+  body.theme-paper {
+    --bg-page: #faf9f6;
     --bg-surface: #ffffff;
-    --bg-subtle: #eef2f7;
-    --bg-accent-soft: #e8f1ff;
-    --bg-success-soft: #e7f7ee;
-    --bg-warn-soft: #fff6e0;
-    --text-primary: #132033;
-    --text-secondary: #4a5a70;
-    --text-muted: #64748b;
-    --border-color: #d6dee8;
-    --border-strong: #94a3b8;
-    --brand-primary: #1453b8;
-    --brand-primary-hover: #0f3f8f;
+    --bg-subtle: #f3f2ee;
+    --bg-accent-soft: #eef4ff;
+    --bg-success-soft: #edf9f2;
+    --bg-warn-soft: #fff8eb;
+    --text-primary: #18181b;
+    --text-secondary: #52525b;
+    --text-muted: #71717a;
+    --border-color: #e4e4df;
+    --border-strong: #d4d4ce;
+    --brand-primary: #2563eb;
+    --brand-primary-hover: #1d4ed8;
+    --brand-on-primary: #ffffff;
     --brand-secondary: #0f766e;
     --success: #15803d;
     --warning: #b45309;
     --danger: #b91c1c;
-    --focus-ring: 0 0 0 3px rgba(20, 83, 184, 0.35);
-    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", "Helvetica Neue", Arial, sans-serif;
+    --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.22);
+
+    --font-display: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    --font-body: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   }
 
+  /* =========================================================================
+     THEME 2: MIDNIGHT (Minimalist Obsidian Dark)
+     ========================================================================= */
+  body.theme-midnight {
+    --bg-page: #0b0d11;
+    --bg-surface: #13161d;
+    --bg-subtle: #1b2029;
+    --bg-accent-soft: #172542;
+    --bg-success-soft: #0f291e;
+    --bg-warn-soft: #2b2110;
+    --text-primary: #f4f4f5;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --border-color: #232834;
+    --border-strong: #323949;
+    --brand-primary: #60a5fa;
+    --brand-primary-hover: #93c5fd;
+    --brand-on-primary: #090d16;
+    --brand-secondary: #2dd4bf;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --danger: #f87171;
+    --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.3);
+  }
+
+  /* =========================================================================
+     THEME 3: SAGE (Calm Botanical Minimalist)
+     ========================================================================= */
+  body.theme-sage {
+    --bg-page: #f3f6f4;
+    --bg-surface: #ffffff;
+    --bg-subtle: #e9efeb;
+    --bg-accent-soft: #e4f3ef;
+    --bg-success-soft: #e6f5ec;
+    --bg-warn-soft: #fcf5e6;
+    --text-primary: #14261c;
+    --text-secondary: #485e52;
+    --text-muted: #6c8075;
+    --border-color: #dce5df;
+    --border-strong: #c4d3ca;
+    --brand-primary: #0f766e;
+    --brand-primary-hover: #115e59;
+    --brand-on-primary: #ffffff;
+    --brand-secondary: #15803d;
+    --success: #15803d;
+    --warning: #a16207;
+    --danger: #b91c1c;
+    --focus-ring: 0 0 0 3px rgba(15, 118, 110, 0.22);
+  }
+
+  /* =========================================================================
+     THEME 4: HIGH-CONTRAST / LOW-BANDWIDTH (Accessible Mode)
+     ========================================================================= */
   body.high-contrast {
     --bg-page: #000000;
     --bg-surface: #0a0a0a;
@@ -40,11 +102,30 @@
     --border-strong: #ffeb3b;
     --brand-primary: #ffeb3b;
     --brand-primary-hover: #fdd835;
+    --brand-on-primary: #000000;
     --brand-secondary: #00e5ff;
     --success: #69f0ae;
     --warning: #ffd54f;
     --danger: #ff6e6e;
     --focus-ring: 0 0 0 3px #ffeb3b;
+  }
+
+  /* =========================================================================
+     FONT PAIRINGS
+     ========================================================================= */
+  body.font-editorial {
+    --font-display: "Fraunces", "Noto Sans Devanagari", Georgia, serif;
+    --font-body: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  }
+
+  body.font-tech {
+    --font-display: "Space Grotesk", "Noto Sans Devanagari", system-ui, sans-serif;
+    --font-body: "Space Grotesk", "Noto Sans Devanagari", system-ui, sans-serif;
+  }
+
+  body.high-contrast {
+    --font-display: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif;
   }
 
   html {
@@ -54,11 +135,22 @@
 
   body {
     margin: 0;
-    font-family: var(--font-sans);
+    font-family: var(--font-body);
     background-color: var(--bg-page);
     color: var(--text-primary);
-    line-height: 1.5;
+    line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   :focus-visible {

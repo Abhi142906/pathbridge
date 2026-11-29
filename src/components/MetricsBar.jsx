@@ -9,51 +9,52 @@ export default function MetricsBar({
   t
 }) {
   return (
-    <section className="mt-4 sm:mt-5" aria-label="Impact Metrics">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="flex flex-col gap-1 rounded-xl border-[1.5px] border-[var(--border-color)] bg-[var(--bg-surface)] px-4 py-3.5 shadow-sm high-contrast:shadow-none">
-          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-            {t("metricMatchesLabel")}
-          </span>
-          <span className="text-2xl font-extrabold leading-tight text-[var(--brand-primary)]">
-            {eligibleCount} / {totalOpportunities}
-          </span>
-          <span className="text-xs text-[var(--text-muted)] sm:text-sm">
-            {t("metricMatchesSub")}
-          </span>
+    <section
+      aria-label="Impact Metrics"
+      className="grid grid-cols-1 divide-y divide-[var(--border-color)] rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+    >
+      <div className="px-6 py-5">
+        <span className="block text-[0.72rem] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          {t("metricMatchesLabel")}
+        </span>
+        <div className="font-mono-num mt-1.5 text-2xl font-bold text-[var(--text-primary)]">
+          {eligibleCount} <span className="text-base font-medium text-[var(--text-muted)]">/ {totalOpportunities}</span>
         </div>
+        <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+          {t("metricMatchesSub")}
+        </span>
+      </div>
 
-        <div className="flex flex-col gap-1 rounded-xl border-[1.5px] border-[var(--border-color)] bg-[var(--bg-surface)] px-4 py-3.5 shadow-sm high-contrast:shadow-none">
-          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-            {t("metricProfileLabel")}
-          </span>
-          <span
-            className={`text-lg font-extrabold leading-tight sm:text-xl ${
-              profileSaved ? "text-[var(--success)]" : "text-[var(--warning)]"
-            }`}
-          >
-            {profileSaved ? t("metricProfileReady") : t("metricProfileDraft")}
-          </span>
-          <span className="text-xs text-[var(--text-muted)] sm:text-sm">
-            {profileSaved
-              ? `${studentName || "Student"} • ${t("metricProfileSubReady")}`
-              : t("metricProfileSubDraft")}
-          </span>
+      <div className="px-6 py-5">
+        <span className="block text-[0.72rem] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          {t("metricProfileLabel")}
+        </span>
+        <div
+          className={`mt-1.5 text-lg font-bold ${
+            profileSaved ? "text-[var(--success)]" : "text-[var(--warning)]"
+          }`}
+        >
+          {profileSaved ? t("metricProfileReady") : t("metricProfileDraft")}
         </div>
+        <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+          {profileSaved
+            ? `${studentName || "Student"} · ${t("metricProfileSubReady")}`
+            : t("metricProfileSubDraft")}
+        </span>
+      </div>
 
-        <div className="flex flex-col gap-1 rounded-xl border-[1.5px] border-[var(--border-color)] bg-[var(--bg-surface)] px-4 py-3.5 shadow-sm high-contrast:shadow-none">
-          <span className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
-            {t("metricAppsLabel")}
-          </span>
-          <span className="text-2xl font-extrabold leading-tight text-[var(--brand-primary)]">
-            {appliedOrReviewCount}
-          </span>
-          <span className="text-xs text-[var(--text-muted)] sm:text-sm">
-            {lang === "hi"
-              ? `${underReviewCount} समीक्षाधीन • ${totalOpportunities} कुल अवसर`
-              : `${underReviewCount} Under Review • ${totalOpportunities} Total`}
-          </span>
+      <div className="px-6 py-5">
+        <span className="block text-[0.72rem] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+          {t("metricAppsLabel")}
+        </span>
+        <div className="font-mono-num mt-1.5 text-2xl font-bold text-[var(--brand-primary)]">
+          {appliedOrReviewCount}
         </div>
+        <span className="mt-1 block text-xs text-[var(--text-secondary)]">
+          {lang === "hi"
+            ? `${underReviewCount} समीक्षाधीन · ${totalOpportunities} कुल अवसर`
+            : `${underReviewCount} under review · ${totalOpportunities} total`}
+        </span>
       </div>
     </section>
   );

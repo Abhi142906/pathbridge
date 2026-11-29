@@ -23,40 +23,42 @@ export default function ProfileForm({
   return (
     <aside
       aria-labelledby="profileHeading"
-      className="rounded-2xl border-[1.5px] border-[var(--border-color)] bg-[var(--bg-surface)] p-4 shadow-sm high-contrast:shadow-none sm:p-5 lg:sticky lg:top-20"
+      className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6"
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <h2 id="profileHeading" className="m-0 text-lg font-extrabold text-[var(--text-primary)]">
+          <h2 id="profileHeading" className="font-display m-0 text-xl font-bold text-[var(--text-primary)]">
             {t("profileTitle")}
           </h2>
-          <p className="mt-1 mb-0 text-sm text-[var(--text-secondary)]">{t("profileDesc")}</p>
+          <p className="mt-1 mb-0 text-xs text-[var(--text-secondary)] sm:text-sm">
+            {t("profileDesc")}
+          </p>
         </div>
 
         <button
           type="button"
           onClick={() => setMobileCollapsed((prev) => !prev)}
           aria-expanded={!mobileCollapsed}
-          className="inline-flex shrink-0 cursor-pointer items-center rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2.5 py-1.5 text-xs font-bold text-[var(--text-primary)] lg:hidden"
+          className="inline-flex shrink-0 cursor-pointer items-center rounded-full border border-[var(--border-color)] bg-[var(--bg-subtle)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)] lg:hidden"
         >
           {mobileCollapsed ? t("editProfileToggle") : "▲"}
         </button>
       </div>
 
       {mobileCollapsed && (
-        <div className="mt-3 rounded-lg border border-[var(--border-color)] bg-[var(--bg-subtle)] px-3 py-2 text-xs font-semibold text-[var(--text-secondary)] lg:hidden">
-          {profile.fullName || "Student"} • {profile.educationLevel} • {formatINR(profile.annualIncome)}{" "}
-          {t("perYear")} • {profile.cityTier}
+        <div className="mt-3 rounded-xl bg-[var(--bg-subtle)] px-3.5 py-2.5 text-xs font-medium text-[var(--text-secondary)] lg:hidden">
+          {profile.fullName || "Student"} · {profile.educationLevel} · {formatINR(profile.annualIncome)}{" "}
+          {t("perYear")} · {profile.cityTier}
         </div>
       )}
 
       <form
         onSubmit={handleSubmit}
         noValidate
-        className={`mt-4 ${mobileCollapsed ? "hidden lg:block" : "block"}`}
+        className={`mt-5 ${mobileCollapsed ? "hidden lg:block" : "block"}`}
       >
-        <div className="mb-3.5">
-          <label className="mb-1 block text-sm font-bold text-[var(--text-primary)]" htmlFor="fullName">
+        <div className="mb-4">
+          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]" htmlFor="fullName">
             {t("labelFullName")}
           </label>
           <input
@@ -66,14 +68,14 @@ export default function ProfileForm({
             onChange={(e) => onFieldChange("fullName", e.target.value)}
             placeholder={t("fullNamePlaceholder")}
             required
-            className="w-full rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] sm:text-base"
+            className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2 text-sm text-[var(--text-primary)]"
           />
         </div>
 
-        <div className="mb-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-1">
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label
-              className="mb-1 block text-sm font-bold text-[var(--text-primary)]"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
               htmlFor="educationLevel"
             >
               {t("labelEducation")}
@@ -82,7 +84,7 @@ export default function ProfileForm({
               id="educationLevel"
               value={profile.educationLevel}
               onChange={(e) => onFieldChange("educationLevel", e.target.value)}
-              className="w-full rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] sm:text-base"
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2 text-sm text-[var(--text-primary)]"
             >
               <option value="School 9-12">{t("eduSchool")}</option>
               <option value="Diploma">{t("eduDiploma")}</option>
@@ -92,14 +94,14 @@ export default function ProfileForm({
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-bold text-[var(--text-primary)]" htmlFor="cityTier">
+            <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]" htmlFor="cityTier">
               {t("labelCityTier")}
             </label>
             <select
               id="cityTier"
               value={profile.cityTier}
               onChange={(e) => onFieldChange("cityTier", e.target.value)}
-              className="w-full rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] sm:text-base"
+              className="w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2 text-sm text-[var(--text-primary)]"
             >
               <option value="Tier-1 Metro">{t("tier1")}</option>
               <option value="Tier-2 City">{t("tier2")}</option>
@@ -108,8 +110,8 @@ export default function ProfileForm({
           </div>
         </div>
 
-        <div className="mb-3.5">
-          <label className="mb-1 block text-sm font-bold text-[var(--text-primary)]" htmlFor="annualIncome">
+        <div className="mb-5">
+          <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]" htmlFor="annualIncome">
             {t("labelIncome")}
           </label>
           <input
@@ -120,21 +122,21 @@ export default function ProfileForm({
             value={profile.annualIncome}
             onChange={(e) => onFieldChange("annualIncome", Math.max(0, Number(e.target.value) || 0))}
             placeholder={t("incomePlaceholder")}
-            className="w-full rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] sm:text-base"
+            className="font-mono-num w-full rounded-xl border border-[var(--border-strong)] bg-[var(--bg-page)] px-3.5 py-2 text-sm text-[var(--text-primary)]"
           />
-          <span className="mt-1 block text-xs text-[var(--text-muted)]">
+          <span className="font-mono-num mt-1 block text-xs text-[var(--text-muted)]">
             {formatINR(profile.annualIncome)} {t("perYear")}
           </span>
         </div>
 
-        <div className="mb-4">
-          <span className="mb-1 block text-sm font-bold text-[var(--text-primary)]">
+        <div className="mb-5">
+          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             {t("labelSpecialCategories")}
           </span>
-          <span className="mb-2 block text-xs text-[var(--text-muted)]">
+          <span className="mb-2.5 block text-xs text-[var(--text-muted)]">
             {t("specialCatHint")}
           </span>
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1" role="group" aria-label="Special Eligibility Categories">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-label="Special Eligibility Categories">
             {SPECIAL_CATEGORIES.map((cat) => {
               const selected = (profile.specialCategories || []).includes(cat.id);
               return (
@@ -143,25 +145,22 @@ export default function ProfileForm({
                   type="button"
                   aria-pressed={selected}
                   onClick={() => onToggleSpecialCategory(cat.id)}
-                  className={`flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-lg border-[1.5px] px-3 py-1.5 text-left text-xs font-semibold transition-colors sm:text-[0.83rem] ${
+                  className={`flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold transition-colors ${
                     selected
-                      ? "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] text-[var(--brand-primary)] high-contrast:border-[#ffeb3b] high-contrast:bg-[#ffeb3b] high-contrast:text-black"
-                      : "border-[var(--border-color)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--brand-primary)]"
+                      ? "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] text-[var(--brand-primary)]"
+                      : "border-[var(--border-color)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                   }`}
                 >
-                  <span className="flex items-center gap-1.5">
-                    <span aria-hidden="true">{cat.icon}</span>
-                    <span>{lang === "hi" ? cat.hi : cat.en}</span>
-                  </span>
-                  <span className="font-extrabold">{selected ? "✓" : "+"}</span>
+                  <span>{lang === "hi" ? cat.hi : cat.en}</span>
+                  <span className="font-bold">{selected ? "✓" : "+"}</span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        <div className="mb-4">
-          <span className="mb-1.5 block text-sm font-bold text-[var(--text-primary)]">
+        <div className="mb-6">
+          <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
             {t("labelSkills")}
           </span>
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="Skills and Interests">
@@ -173,10 +172,10 @@ export default function ProfileForm({
                   type="button"
                   aria-pressed={isActive}
                   onClick={() => onToggleSkill(skill.id)}
-                  className={`inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border-[1.5px] px-2.5 py-1 text-xs font-semibold transition-colors sm:text-[0.83rem] ${
+                  className={`inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
                     isActive
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white high-contrast:border-[#ffeb3b] high-contrast:bg-[#ffeb3b] high-contrast:text-black"
-                      : "border-[var(--border-strong)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--brand-primary)]"
+                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
+                      : "border-[var(--border-color)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                   }`}
                 >
                   <span>{isActive ? "✓" : "+"}</span>
@@ -190,14 +189,14 @@ export default function ProfileForm({
         <div className="flex flex-col gap-2 sm:flex-row">
           <button
             type="submit"
-            className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-transparent bg-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-[var(--brand-primary-hover)] high-contrast:font-extrabold high-contrast:text-black"
+            className="inline-flex min-h-10 flex-1 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--brand-primary)] px-5 py-2 text-sm font-semibold text-[var(--brand-on-primary)] transition-opacity hover:opacity-90"
           >
             {t("btnSaveProfile")}
           </button>
           <button
             type="button"
             onClick={onResetDemo}
-            className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-sm font-bold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
+            className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-transparent px-4 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-subtle)]"
           >
             {t("btnReset")}
           </button>
@@ -207,7 +206,7 @@ export default function ProfileForm({
           <div
             role="status"
             aria-live="polite"
-            className="mt-3 rounded-md border border-[var(--success)] bg-[var(--bg-success-soft)] px-3 py-2 text-xs font-semibold text-[var(--success)] sm:text-sm"
+            className="mt-3 rounded-xl bg-[var(--bg-success-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--success)]"
           >
             {t("savedToast")}
           </div>

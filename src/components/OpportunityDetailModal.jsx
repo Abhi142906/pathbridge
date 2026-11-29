@@ -45,28 +45,28 @@ export default function OpportunityDetailModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/65 p-3 sm:p-5"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 backdrop-blur-xs sm:p-5"
     >
-      <div className="max-h-[90vh] w-full max-w-[760px] overflow-y-auto rounded-2xl border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-xl high-contrast:shadow-none">
+      <div className="max-h-[90vh] w-full max-w-[720px] overflow-y-auto rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-2xl high-contrast:shadow-none">
         {/* Header */}
-        <div className="mb-3 flex items-start justify-between gap-3">
+        <div className="mb-4 flex items-start justify-between gap-4">
           <div>
-            <div className="mb-1.5 flex flex-wrap items-center gap-2">
-              <span className="rounded-full border border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--brand-primary)]">
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 font-semibold text-[var(--text-primary)]">
                 {categoryText}
               </span>
-              <span className="rounded-md border border-[var(--warning)] bg-[var(--bg-warn-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--warning)]">
-                ⏳ {daysLeft} {t("daysLeft")} ({formatDateReadable(opp.deadline, lang)})
+              <span className="font-mono-num text-[var(--text-muted)]">
+                {daysLeft} {t("daysLeft")} · {formatDateReadable(opp.deadline, lang)}
               </span>
-              <span className="rounded-md bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-extrabold text-[var(--success)]">
+              <span className="font-mono-num font-bold text-[var(--success)]">
                 {evalResult.score}% {t("matchScoreLabel")}
               </span>
             </div>
-            <h3 id="detailModalTitle" className="m-0 text-lg font-extrabold text-[var(--text-primary)] sm:text-xl">
+            <h3 id="detailModalTitle" className="font-display m-0 text-xl font-bold text-[var(--text-primary)]">
               {opp.title[lang]}
             </h3>
-            <p className="mt-1 mb-0 text-xs font-semibold text-[var(--text-secondary)] sm:text-sm">
-              {opp.organization[lang]} • {opp.award[lang]}
+            <p className="mt-1 mb-0 text-xs text-[var(--text-secondary)] sm:text-sm">
+              {opp.organization[lang]} · <span className="font-semibold text-[var(--brand-primary)]">{opp.award[lang]}</span>
             </p>
           </div>
 
@@ -74,15 +74,15 @@ export default function OpportunityDetailModal({
             type="button"
             onClick={onClose}
             aria-label="Close details"
-            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-subtle)] text-lg font-bold text-[var(--text-primary)]"
+            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border border-[var(--border-color)] bg-transparent text-base text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           >
             ×
           </button>
         </div>
 
-        <p className="mb-3 text-sm text-[var(--text-primary)]">{opp.summary[lang]}</p>
+        <p className="mb-4 text-sm leading-relaxed text-[var(--text-secondary)]">{opp.summary[lang]}</p>
 
-        {/* Special Category Badges */}
+        {/* Special Category Tags */}
         {(opp.requiredCategories?.length > 0 || opp.preferredCategories?.length > 0) && (
           <div className="mb-4 flex flex-wrap gap-1.5">
             {(opp.requiredCategories || []).map((catId) => {
@@ -91,9 +91,9 @@ export default function OpportunityDetailModal({
               return (
                 <span
                   key={`m-req-${catId}`}
-                  className="inline-block rounded-full border border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--brand-primary)]"
+                  className="rounded-full bg-[var(--bg-accent-soft)] px-2.5 py-0.5 text-xs font-semibold text-[var(--brand-primary)]"
                 >
-                  {meta.icon} {t("reservedTagPrefix")} {lang === "hi" ? meta.hi : meta.en}
+                  {t("reservedTagPrefix")} {lang === "hi" ? meta.hi : meta.en}
                 </span>
               );
             })}
@@ -103,9 +103,9 @@ export default function OpportunityDetailModal({
               return (
                 <span
                   key={`m-pref-${catId}`}
-                  className="inline-block rounded-full border border-[var(--border-strong)] bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-secondary)]"
+                  className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-medium text-[var(--text-secondary)]"
                 >
-                  {meta.icon} {t("priorityTagPrefix")} {lang === "hi" ? meta.hi : meta.en}
+                  {t("priorityTagPrefix")} {lang === "hi" ? meta.hi : meta.en}
                 </span>
               );
             })}
@@ -113,16 +113,16 @@ export default function OpportunityDetailModal({
         )}
 
         {/* Why You Qualify + Document Readiness */}
-        <div className="mb-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3.5">
-            <h4 className="m-0 mb-2 text-sm font-extrabold text-[var(--text-primary)]">
+        <div className="mb-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)]/60 p-4">
+            <h4 className="m-0 mb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               {t("whyQualifyTitle")}
             </h4>
-            <ul className="m-0 list-disc space-y-1.5 pl-4 text-xs sm:text-[0.86rem]">
+            <ul className="m-0 list-disc space-y-1.5 pl-4 text-xs sm:text-sm">
               {evalResult.reasons.map((reason, idx) => (
                 <li
                   key={idx}
-                  className={reason.gap ? "text-[var(--text-secondary)]" : "text-[var(--text-primary)]"}
+                  className={reason.gap ? "text-[var(--text-muted)]" : "text-[var(--text-primary)]"}
                 >
                   {reason.text}
                 </li>
@@ -130,10 +130,10 @@ export default function OpportunityDetailModal({
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3.5">
-            <h4 className="m-0 mb-2 flex items-center justify-between gap-2 text-sm font-extrabold text-[var(--text-primary)]">
+          <div className="rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)]/60 p-4">
+            <h4 className="m-0 mb-2.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--text-secondary)]">
               <span>{t("docsTitle")}</span>
-              <span className="text-xs font-bold text-[var(--brand-primary)]">
+              <span className="font-mono-num text-[var(--brand-primary)]">
                 {readyDocsCount}/{totalDocsCount}
               </span>
             </h4>
@@ -143,7 +143,7 @@ export default function OpportunityDetailModal({
                 const label = lang === "hi" ? doc.hi : doc.en;
                 return (
                   <li key={doc.id}>
-                    <label className="flex cursor-pointer items-center gap-2 text-xs sm:text-[0.86rem]">
+                    <label className="flex cursor-pointer items-center gap-2 text-xs sm:text-sm">
                       <input
                         type="checkbox"
                         checked={isChecked}
@@ -168,13 +168,13 @@ export default function OpportunityDetailModal({
         </div>
 
         {/* Status Tracker */}
-        <div className="mb-4 border-t border-dashed border-[var(--border-color)] pt-3">
-          <span className="mb-2 block text-xs font-extrabold uppercase tracking-wide text-[var(--text-secondary)]">
+        <div className="mb-5 border-t border-[var(--border-color)] pt-4">
+          <span className="mb-2 block text-[0.7rem] font-bold uppercase tracking-wider text-[var(--text-muted)]">
             {t("trackerTitle")}
           </span>
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
             <div
-              className={`rounded-md border-[1.5px] px-2.5 py-1.5 text-center text-xs font-bold ${
+              className={`rounded-lg border px-3 py-1.5 text-center text-xs font-semibold ${
                 isSavedDone
                   ? "border-[var(--success)] bg-[var(--bg-success-soft)] text-[var(--success)]"
                   : "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] text-[var(--brand-primary)]"
@@ -183,21 +183,21 @@ export default function OpportunityDetailModal({
               {t("statusSaved")}
             </div>
             <div
-              className={`rounded-md border-[1.5px] px-2.5 py-1.5 text-center text-xs font-bold ${
+              className={`rounded-lg border px-3 py-1.5 text-center text-xs font-semibold ${
                 isAppliedDone
                   ? "border-[var(--success)] bg-[var(--bg-success-soft)] text-[var(--success)]"
                   : isAppliedActive
                     ? "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] text-[var(--brand-primary)]"
-                    : "border-[var(--border-color)] bg-[var(--bg-page)] text-[var(--text-muted)]"
+                    : "border-[var(--border-color)] bg-transparent text-[var(--text-muted)]"
               }`}
             >
               {t("statusApplied")}
             </div>
             <div
-              className={`rounded-md border-[1.5px] px-2.5 py-1.5 text-center text-xs font-bold ${
+              className={`rounded-lg border px-3 py-1.5 text-center text-xs font-semibold ${
                 isReviewActive
                   ? "border-[var(--success)] bg-[var(--bg-success-soft)] text-[var(--success)]"
-                  : "border-[var(--border-color)] bg-[var(--bg-page)] text-[var(--text-muted)]"
+                  : "border-[var(--border-color)] bg-transparent text-[var(--text-muted)]"
               }`}
             >
               {t("statusUnderReview")}
@@ -205,13 +205,13 @@ export default function OpportunityDetailModal({
           </div>
         </div>
 
-        {/* Action Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Actions */}
+        <div className="flex flex-wrap items-center gap-2.5">
           {cardState.status === "Saved" && (
             <button
               type="button"
               onClick={() => onApplyOneClick(opp.id)}
-              className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-transparent bg-[var(--brand-primary)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--brand-primary-hover)] high-contrast:font-extrabold high-contrast:text-black sm:text-sm"
+              className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--brand-primary)] px-5 py-2 text-xs font-semibold text-[var(--brand-on-primary)] transition-opacity hover:opacity-90 sm:text-sm"
             >
               {t("btnApply")}
             </button>
@@ -219,17 +219,13 @@ export default function OpportunityDetailModal({
 
           {cardState.status === "Applied" && (
             <>
-              <button
-                type="button"
-                disabled
-                className="inline-flex min-h-10 items-center justify-center rounded-md bg-[var(--success)] px-4 py-2 text-xs font-bold text-white high-contrast:text-black sm:text-sm"
-              >
+              <span className="inline-flex min-h-9 items-center justify-center rounded-full bg-[var(--bg-success-soft)] px-4 py-2 text-xs font-semibold text-[var(--success)] sm:text-sm">
                 {t("btnAppliedDone")}
-              </button>
+              </span>
               <button
                 type="button"
                 onClick={() => onAdvanceReview(opp.id)}
-                className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:text-sm"
+                className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-transparent px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:text-sm"
               >
                 {t("btnAdvanceReview")}
               </button>
@@ -237,26 +233,21 @@ export default function OpportunityDetailModal({
           )}
 
           {cardState.status === "Under Review" && (
-            <button
-              type="button"
-              disabled
-              className="inline-flex min-h-10 items-center justify-center rounded-md bg-[var(--success)] px-4 py-2 text-xs font-bold text-white high-contrast:text-black sm:text-sm"
-            >
+            <span className="inline-flex min-h-9 items-center justify-center rounded-full bg-[var(--bg-success-soft)] px-4 py-2 text-xs font-semibold text-[var(--success)] sm:text-sm">
               {t("btnUnderReviewDone")} ✓
-            </button>
+            </span>
           )}
 
           <button
             type="button"
             onClick={(e) => onBookMentor(opp.id, e.currentTarget)}
-            className="inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-xs font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:text-sm"
+            className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-transparent px-4 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)] sm:text-sm"
           >
-            <span aria-hidden="true">📅</span>
-            <span>{t("btnMentor")}</span>
+            {t("btnMentor")}
           </button>
 
           {cardState.mentorSlot && (
-            <span className="inline-block rounded-md border border-[var(--success)] bg-[var(--bg-success-soft)] px-3 py-2 text-xs font-bold text-[var(--success)]">
+            <span className="text-xs font-semibold text-[var(--success)]">
               {t("mentorBookedLabel")} {cardState.mentorSlot}
             </span>
           )}

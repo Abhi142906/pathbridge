@@ -591,8 +591,23 @@ export const OPPORTUNITIES_DATA = [
   }
 ];
 
+export const THEMES = [
+  { id: "paper", label: "Paper", swatch: "#faf9f6" },
+  { id: "midnight", label: "Midnight", swatch: "#0b0d11" },
+  { id: "sage", label: "Sage", swatch: "#e9efeb" },
+  { id: "contrast", label: "Lite HC", swatch: "#000000" }
+];
+
+export const FONT_STYLES = [
+  { id: "sans", label: "Sans" },
+  { id: "editorial", label: "Serif" },
+  { id: "tech", label: "Mono" }
+];
+
 export const DEFAULT_STATE = {
   lang: "en",
+  theme: "paper",
+  fontStyle: "sans",
   highContrast: false,
   activeCategory: "all",
   sortBy: "match",

@@ -18,34 +18,32 @@ export default function OverviewPage({
   const { lang } = state;
 
   return (
-    <div className="space-y-6">
-      {/* Compact Hero */}
-      <section className="rounded-2xl border-[1.5px] border-[var(--border-color)] bg-[var(--bg-surface)] p-5 shadow-sm high-contrast:shadow-none sm:p-7">
-        <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
-          <div className="max-w-2xl">
-            <span className="mb-2 inline-block rounded-full border border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] px-3 py-0.5 text-xs font-bold text-[var(--brand-primary)] high-contrast:border-[#ffeb3b] high-contrast:bg-black high-contrast:text-[#ffeb3b]">
-              {t("heroBadge")}
-            </span>
-            <h2 className="m-0 text-2xl font-black tracking-tight text-[var(--text-primary)] sm:text-3xl">
-              {t("heroTitle")}
-            </h2>
-            <p className="mt-2 mb-0 text-sm text-[var(--text-secondary)] sm:text-base">
-              {t("heroSubtitle")}
-            </p>
-          </div>
+    <div className="space-y-10">
+      {/* Editorial Minimal Hero */}
+      <section className="pt-4 pb-2">
+        <div className="max-w-2xl">
+          <p className="m-0 mb-3 text-xs font-semibold uppercase tracking-widest text-[var(--brand-primary)]">
+            {t("heroBadge")}
+          </p>
+          <h2 className="font-display m-0 text-3xl font-bold leading-tight text-[var(--text-primary)] sm:text-4xl">
+            {t("heroTitle")}
+          </h2>
+          <p className="mt-3 mb-6 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            {t("heroSubtitle")}
+          </p>
 
-          <div className="flex flex-wrap gap-2.5">
+          <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => onNavigate("opportunities")}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-transparent bg-[var(--brand-primary)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--brand-primary-hover)] high-contrast:font-extrabold high-contrast:text-black"
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--brand-primary)] px-6 py-2 text-sm font-semibold text-[var(--brand-on-primary)] transition-opacity hover:opacity-90"
             >
               {t("heroBtnExplore")} ({totalOpportunities}) →
             </button>
             <button
               type="button"
               onClick={() => onNavigate("profile")}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-lg border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-subtle)] px-4 py-2.5 text-sm font-bold text-[var(--text-primary)] hover:border-[var(--brand-primary)]"
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2 text-sm font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--brand-primary)]"
             >
               {t("heroBtnProfile")}
             </button>
@@ -53,7 +51,7 @@ export default function OverviewPage({
         </div>
       </section>
 
-      {/* Live Impact Metrics */}
+      {/* Clean Divided Metrics Strip */}
       <MetricsBar
         eligibleCount={eligibleCount}
         totalOpportunities={totalOpportunities}
@@ -65,15 +63,13 @@ export default function OverviewPage({
         t={t}
       />
 
-      {/* Interactive 1-Click Demo Personas for Judges */}
-      <section className="rounded-2xl border-[1.5px] border-[var(--border-color)] bg-[var(--bg-surface)] p-4 shadow-sm high-contrast:shadow-none sm:p-5">
-        <div className="mb-3">
-          <h3 className="m-0 text-base font-extrabold text-[var(--text-primary)]">
+      {/* Minimal Demo Persona Switcher */}
+      <section>
+        <div className="mb-3 flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
+          <h3 className="m-0 text-sm font-bold uppercase tracking-wider text-[var(--text-secondary)]">
             {t("personasTitle")}
           </h3>
-          <p className="mt-0.5 mb-0 text-xs text-[var(--text-secondary)] sm:text-sm">
-            {t("personasSubtitle")}
-          </p>
+          <span className="text-xs text-[var(--text-muted)]">{t("personasSubtitle")}</span>
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
@@ -84,22 +80,17 @@ export default function OverviewPage({
                 key={persona.id}
                 type="button"
                 onClick={() => onSelectPersona(persona)}
-                className={`flex cursor-pointer items-center gap-3 rounded-xl border-[1.5px] p-3 text-left transition-colors ${
+                className={`cursor-pointer rounded-xl border p-3.5 text-left transition-colors ${
                   isCurrent
-                    ? "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] high-contrast:border-[#ffeb3b] high-contrast:bg-[#ffeb3b] high-contrast:text-black"
-                    : "border-[var(--border-color)] bg-[var(--bg-subtle)] hover:border-[var(--brand-primary)]"
+                    ? "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)]"
+                    : "border-[var(--border-color)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
                 }`}
               >
-                <span className="text-2xl" aria-hidden="true">
-                  {persona.icon}
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-xs font-extrabold sm:text-sm">
-                    {persona.label[lang]}
-                  </div>
-                  <div className="truncate text-[0.72rem] font-medium opacity-80">
-                    {persona.sub[lang]}
-                  </div>
+                <div className="text-xs font-bold text-[var(--text-primary)] sm:text-sm">
+                  {persona.label[lang]}
+                </div>
+                <div className="mt-0.5 text-[0.75rem] text-[var(--text-muted)]">
+                  {persona.sub[lang]}
                 </div>
               </button>
             );
@@ -107,22 +98,22 @@ export default function OverviewPage({
         </div>
       </section>
 
-      {/* Top 3 Matched Opportunities Preview */}
+      {/* Top 3 Matches */}
       <section>
-        <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="m-0 text-lg font-extrabold text-[var(--text-primary)]">
+        <div className="mb-4 flex items-baseline justify-between gap-2">
+          <h3 className="font-display m-0 text-xl font-bold text-[var(--text-primary)]">
             {t("topMatchesTitle")}
           </h3>
           <button
             type="button"
             onClick={() => onNavigate("opportunities")}
-            className="cursor-pointer border-0 bg-transparent text-sm font-bold text-[var(--brand-primary)] hover:underline"
+            className="cursor-pointer border-0 bg-transparent p-0 text-xs font-semibold text-[var(--brand-primary)] hover:underline sm:text-sm"
           >
             {t("viewAllBtn")} ({totalOpportunities}) →
           </button>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {topMatches.map(({ opp, evalResult }) => (
             <OpportunityCard
               key={opp.id}

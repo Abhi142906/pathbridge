@@ -65,11 +65,22 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
-  // Sync body class and document language
+  // Sync body theme, font pairing, high-contrast, and document language
   useEffect(() => {
-    document.body.classList.toggle("high-contrast", state.highContrast);
+    const activeTheme = state.highContrast ? "contrast" : state.theme || "paper";
+    document.body.classList.remove("theme-paper", "theme-midnight", "theme-sage", "high-contrast");
+    if (activeTheme === "contrast") {
+      document.body.classList.add("high-contrast");
+    } else {
+      document.body.classList.add(`theme-${activeTheme}`);
+    }
+
+    const activeFont = state.fontStyle || "sans";
+    document.body.classList.remove("font-sans", "font-editorial", "font-tech");
+    document.body.classList.add(`font-${activeFont}`);
+
     document.documentElement.lang = state.lang;
-  }, [state.highContrast, state.lang]);
+  }, [state.theme, state.highContrast, state.fontStyle, state.lang]);
 
   // Persist to localStorage on state changes
   useEffect(() => {
@@ -151,8 +162,16 @@ export default function App() {
     setState((prev) => ({ ...prev, lang: prev.lang === "en" ? "hi" : "en" }));
   };
 
-  const handleToggleContrast = () => {
-    setState((prev) => ({ ...prev, highContrast: !prev.highContrast }));
+  const handleSelectTheme = (themeId) => {
+    setState((prev) => ({
+      ...prev,
+      theme: themeId,
+      highContrast: themeId === "contrast"
+    }));
+  };
+
+  const handleSelectFont = (fontId) => {
+    setState((prev) => ({ ...prev, fontStyle: fontId }));
   };
 
   const handleFieldChange = (field, value) => {
@@ -410,13 +429,15 @@ export default function App() {
         eligibleCount={eligibleCount}
         appliedCount={appliedOrReviewCount}
         lang={state.lang}
-        highContrast={state.highContrast}
+        theme={state.highContrast ? "contrast" : state.theme || "paper"}
+        fontStyle={state.fontStyle || "sans"}
+        onSelectTheme={handleSelectTheme}
+        onSelectFont={handleSelectFont}
         onToggleLang={handleToggleLang}
-        onToggleContrast={handleToggleContrast}
         t={t}
       />
 
-      <main className="mx-auto w-full max-w-[1180px] px-4 py-5 pb-14">
+      <main className="mx-auto w-full max-w-[1060px] px-4 py-6 pb-16 sm:px-6">
         {/* PAGE 1: OVERVIEW (HOME) */}
         {activePage === "overview" && (
           <OverviewPage
@@ -499,7 +520,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigate("opportunities")}
-                  className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg border-0 bg-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-white hover:bg-[var(--brand-primary-hover)] high-contrast:text-black"
+                  className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--brand-primary)] px-5 py-2 text-sm font-semibold text-[var(--brand-on-primary)] transition-opacity hover:opacity-90"
                 >
                   {t("heroBtnExplore")} ({eligibleCount}) →
                 </button>
@@ -510,11 +531,11 @@ export default function App() {
 
         {/* PAGE 3: LITE OPPORTUNITIES EXPLORER */}
         {activePage === "opportunities" && (
-          <section aria-labelledby="feedHeading">
-            <div className="mb-4 rounded-2xl border-[1.5px] border-[var(--border-color)] bg-[var(--bg-surface)] p-4 shadow-sm high-contrast:shadow-none">
-              <div className="mb-3 flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
-                <h2 id="feedHeading" className="m-0 text-lg font-extrabold text-[var(--text-primary)]">
-                  {t("feedTitle")} ({rankedOpportunities.length})
+          <section aria-labelledby="feedHeading" className="space-y-5">
+            <div className="flex flex-col gap-3 border-b border-[var(--border-color)] pb-4">
+              <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <h2 id="feedHeading" className="font-display m-0 text-2xl font-bold text-[var(--text-primary)]">
+                  {t("feedTitle")} <span className="font-mono-num text-base font-medium text-[var(--text-muted)]">({rankedOpportunities.length})</span>
                 </h2>
 
                 <div className="flex flex-wrap items-center gap-2">
@@ -523,7 +544,7 @@ export default function App() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder={t("searchPlaceholder")}
-                    className="min-w-[200px] flex-1 rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:flex-initial sm:text-sm"
+                    className="min-w-[200px] flex-1 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:flex-initial sm:text-sm"
                   />
 
                   <button
@@ -532,9 +553,9 @@ export default function App() {
                     onClick={() =>
                       setState((prev) => ({ ...prev, eligibleOnly: !prev.eligibleOnly }))
                     }
-                    className={`cursor-pointer rounded-md border-[1.5px] px-2.5 py-1.5 text-xs font-bold transition-colors ${
+                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                       state.eligibleOnly
-                        ? "border-[var(--success)] bg-[var(--bg-success-soft)] text-[var(--success)] high-contrast:border-[#ffeb3b] high-contrast:bg-[#ffeb3b] high-contrast:text-black"
+                        ? "border-[var(--success)] bg-[var(--bg-success-soft)] text-[var(--success)]"
                         : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                     }`}
                   >
@@ -542,17 +563,15 @@ export default function App() {
                     {t("eligibleOnlyLabel")}
                   </button>
 
-                  <label className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]">
-                    <span>{t("sortLabel")}</span>
-                    <select
-                      value={state.sortBy || "match"}
-                      onChange={(e) => setState((prev) => ({ ...prev, sortBy: e.target.value }))}
-                      className="rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-bold text-[var(--text-primary)]"
-                    >
-                      <option value="match">{t("sortMatch")}</option>
-                      <option value="deadline">{t("sortDeadline")}</option>
-                    </select>
-                  </label>
+                  <select
+                    aria-label={t("sortLabel")}
+                    value={state.sortBy || "match"}
+                    onChange={(e) => setState((prev) => ({ ...prev, sortBy: e.target.value }))}
+                    className="cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)]"
+                  >
+                    <option value="match">{t("sortMatch")}</option>
+                    <option value="deadline">{t("sortDeadline")}</option>
+                  </select>
                 </div>
               </div>
 
@@ -573,10 +592,10 @@ export default function App() {
                       type="button"
                       onClick={() => setState((prev) => ({ ...prev, activeCategory: cat.id }))}
                       aria-pressed={active}
-                      className={`cursor-pointer rounded-full border-[1.5px] px-3 py-1 text-xs font-bold transition-colors sm:text-sm ${
+                      className={`cursor-pointer rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
                         active
-                          ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white high-contrast:border-[#ffeb3b] high-contrast:bg-[#ffeb3b] high-contrast:text-black"
-                          : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+                          ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
+                          : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                       }`}
                     >
                       {label}

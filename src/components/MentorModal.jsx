@@ -41,25 +41,25 @@ export default function MentorModal({ opportunity, lang, onClose, onConfirm, t }
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/65 p-0 sm:items-center sm:p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
-      <div className="w-full max-w-[480px] rounded-t-2xl border-2 border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-xl high-contrast:shadow-none sm:rounded-2xl">
+      <div className="w-full max-w-[460px] rounded-t-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 shadow-2xl high-contrast:shadow-none sm:rounded-2xl">
         <div className="mb-3 flex items-start justify-between gap-3">
-          <h3 id="modalTitle" className="m-0 text-lg font-extrabold text-[var(--text-primary)]">
+          <h3 id="modalTitle" className="font-display m-0 text-lg font-bold text-[var(--text-primary)]">
             {t("modalTitle")}
           </h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="h-8 w-8 shrink-0 cursor-pointer rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-subtle)] text-lg font-bold leading-none text-[var(--text-primary)]"
+            className="grid h-8 w-8 shrink-0 cursor-pointer place-items-center rounded-full border border-[var(--border-color)] bg-transparent text-base font-bold text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)]"
           >
             ×
           </button>
         </div>
 
-        <div className="mb-3.5 rounded-md bg-[var(--bg-subtle)] px-3 py-2 text-sm font-semibold text-[var(--text-primary)]">
-          {opportunity.title[lang]} — {opportunity.organization[lang]}
+        <div className="mb-4 rounded-xl bg-[var(--bg-subtle)] px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] sm:text-sm">
+          {opportunity.title[lang]} · {opportunity.organization[lang]}
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -118,13 +118,13 @@ export default function MentorModal({ opportunity, lang, onClose, onConfirm, t }
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2 text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border border-[var(--border-strong)] bg-transparent px-4 py-2 text-sm font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
             >
               {t("btnCancel")}
             </button>
             <button
               type="submit"
-              className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-md border-[1.5px] border-transparent bg-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-white hover:bg-[var(--brand-primary-hover)] high-contrast:font-extrabold high-contrast:text-black"
+              className="inline-flex min-h-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--brand-primary)] px-5 py-2 text-sm font-semibold text-[var(--brand-on-primary)] transition-opacity hover:opacity-90"
             >
               {t("btnConfirmBooking")}
             </button>

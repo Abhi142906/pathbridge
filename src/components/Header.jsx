@@ -1,81 +1,45 @@
+import { FONT_STYLES, THEMES } from "../data/pathbridgeData";
+
 export default function Header({
   activePage,
   onNavigate,
   eligibleCount,
   appliedCount,
   lang,
-  highContrast,
+  theme,
+  fontStyle,
+  onSelectTheme,
+  onSelectFont,
   onToggleLang,
-  onToggleContrast,
   t
 }) {
   const navItems = [
     { id: "overview", label: t("navOverview") },
     { id: "profile", label: t("navProfile") },
-    { id: "opportunities", label: t("navOpportunities"), badge: eligibleCount },
-    { id: "tracker", label: t("navTracker"), badge: appliedCount > 0 ? appliedCount : null }
+    { id: "opportunities", label: t("navOpportunities"), count: eligibleCount },
+    { id: "tracker", label: t("navTracker"), count: appliedCount > 0 ? appliedCount : null }
   ];
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-[var(--border-color)] bg-[var(--bg-surface)] shadow-sm high-contrast:shadow-none">
-      <div className="mx-auto flex w-full max-w-[1180px] flex-col gap-2.5 px-4 py-2.5 lg:flex-row lg:items-center lg:justify-between">
-        {/* Brand + Accessibility Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => onNavigate("overview")}
-            className="flex cursor-pointer items-center gap-2.5 border-0 bg-transparent p-0 text-left"
-          >
-            <div
-              aria-hidden="true"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-md bg-[var(--brand-primary)] text-base font-extrabold text-white high-contrast:border-2 high-contrast:border-white high-contrast:text-black"
-            >
-              PB
-            </div>
-            <div className="min-w-0">
-              <h1 className="m-0 text-base font-extrabold leading-tight tracking-tight text-[var(--text-primary)] sm:text-lg">
-                {t("appTitle")}
-              </h1>
-              <p className="m-0 truncate text-[0.72rem] text-[var(--text-secondary)]">
-                {t("appTagline")}
-              </p>
-            </div>
-          </button>
+    <header className="sticky top-0 z-40 border-b border-[var(--border-color)] bg-[var(--bg-page)]/90 backdrop-blur-md high-contrast:bg-[var(--bg-surface)] high-contrast:backdrop-blur-none">
+      <div className="mx-auto flex w-full max-w-[1060px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        {/* Minimal Brand Wordmark */}
+        <button
+          type="button"
+          onClick={() => onNavigate("overview")}
+          className="flex cursor-pointer items-center gap-2 border-0 bg-transparent p-0 text-left"
+        >
+          <span
+            aria-hidden="true"
+            className="inline-block h-2.5 w-2.5 rounded-full bg-[var(--brand-primary)]"
+          />
+          <span className="font-display text-lg font-bold tracking-tight text-[var(--text-primary)]">
+            {t("appTitle")}
+          </span>
+        </button>
 
-          {/* Accessibility toggles on mobile right, desktop far right */}
-          <div className="flex items-center gap-1.5 lg:hidden">
-            <button
-              type="button"
-              onClick={onToggleLang}
-              aria-pressed={lang === "hi"}
-              className={`inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-md border-[1.5px] px-2.5 py-1 text-xs font-semibold ${
-                lang === "hi"
-                  ? "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] text-[var(--brand-primary)] high-contrast:border-white high-contrast:bg-[#ffeb3b] high-contrast:text-black"
-                  : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
-              }`}
-            >
-              <span aria-hidden="true">🌐</span>
-              <span>{lang === "hi" ? "EN" : "हिंदी"}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onToggleContrast}
-              aria-pressed={highContrast}
-              title={t("contrastToggle")}
-              className={`inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-md border-[1.5px] px-2.5 py-1 text-xs font-semibold ${
-                highContrast
-                  ? "border-white bg-[#ffeb3b] text-black"
-                  : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
-              }`}
-            >
-              <span aria-hidden="true">⚡</span>
-              <span>Lite</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Multi-Page Navigation Pills */}
-        <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-1.5">
+        {/* Minimal Navigation Links */}
+        <nav aria-label="Main navigation" className="order-3 flex w-full items-center gap-1 overflow-x-auto pb-0.5 md:order-2 md:w-auto md:pb-0">
           {navItems.map((item) => {
             const isActive = activePage === item.id;
             return (
@@ -84,22 +48,20 @@ export default function Header({
                 type="button"
                 onClick={() => onNavigate(item.id)}
                 aria-current={isActive ? "page" : undefined}
-                className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border-[1.5px] px-3 py-1 text-xs font-bold transition-colors sm:text-sm ${
+                className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border-0 px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
                   isActive
-                    ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white high-contrast:border-white high-contrast:bg-[#ffeb3b] high-contrast:text-black"
-                    : "border-[var(--border-color)] bg-[var(--bg-subtle)] text-[var(--text-primary)] hover:border-[var(--brand-primary)]"
+                    ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
+                    : "bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 <span>{item.label}</span>
-                {item.badge !== null && item.badge !== undefined && (
+                {item.count !== null && item.count !== undefined && (
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[0.7rem] leading-none font-extrabold ${
-                      isActive
-                        ? "bg-white/20 text-white high-contrast:bg-black high-contrast:text-[#ffeb3b]"
-                        : "bg-[var(--bg-surface)] text-[var(--brand-primary)]"
+                    className={`font-mono-num text-[0.7rem] opacity-80 ${
+                      isActive ? "text-[var(--brand-on-primary)]" : "text-[var(--text-muted)]"
                     }`}
                   >
-                    {item.badge}
+                    {item.count}
                   </span>
                 )}
               </button>
@@ -107,36 +69,62 @@ export default function Header({
           })}
         </nav>
 
-        {/* Desktop Accessibility Controls */}
-        <div className="hidden items-center gap-2 lg:flex">
+        {/* Clean Appearance & Language Controls */}
+        <div className="order-2 flex items-center gap-1.5 md:order-3">
+          {/* Theme Switcher Dots */}
+          <div
+            role="group"
+            aria-label="Theme"
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-surface)] px-2 py-1"
+          >
+            {THEMES.map((item) => {
+              const active = theme === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectTheme(item.id)}
+                  aria-pressed={active}
+                  title={`Theme: ${item.label}`}
+                  className={`flex h-5 cursor-pointer items-center gap-1 rounded-full border-0 px-1.5 text-[0.7rem] font-semibold transition-colors ${
+                    active
+                      ? "bg-[var(--bg-subtle)] text-[var(--text-primary)] ring-1 ring-[var(--brand-primary)]"
+                      : "bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-2.5 w-2.5 rounded-full border border-[var(--border-strong)]"
+                    style={{ backgroundColor: item.swatch }}
+                  />
+                  <span className="hidden sm:inline">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Font Style Switcher */}
+          <select
+            aria-label="Font style"
+            value={fontStyle}
+            onChange={(e) => onSelectFont(e.target.value)}
+            className="h-7 cursor-pointer rounded-full border border-[var(--border-color)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-primary)]"
+          >
+            {FONT_STYLES.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+
+          {/* Language Toggle */}
           <button
             type="button"
             onClick={onToggleLang}
             aria-pressed={lang === "hi"}
-            title="Switch between English and Hindi"
-            className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border-[1.5px] px-2.5 py-1 text-xs font-semibold transition-colors ${
-              lang === "hi"
-                ? "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] text-[var(--brand-primary)] high-contrast:border-white high-contrast:bg-[#ffeb3b] high-contrast:text-black"
-                : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-            }`}
+            className="h-7 cursor-pointer rounded-full border border-[var(--border-color)] bg-[var(--bg-surface)] px-2.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--brand-primary)]"
           >
-            <span aria-hidden="true">🌐</span>
-            <span>{t("langBtnText")}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={onToggleContrast}
-            aria-pressed={highContrast}
-            title="Toggle Low-Bandwidth / High-Contrast Mode"
-            className={`inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-md border-[1.5px] px-2.5 py-1 text-xs font-semibold transition-colors ${
-              highContrast
-                ? "border-white bg-[#ffeb3b] text-black"
-                : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-            }`}
-          >
-            <span aria-hidden="true">⚡</span>
-            <span>{t("contrastToggle")}</span>
+            {lang === "hi" ? "EN" : "हिंदी"}
           </button>
         </div>
       </div>
