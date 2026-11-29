@@ -1,6 +1,6 @@
-# PathBridge — Opportunity Access for Every Student
+# Opportune AI — Opportunity Access for Every Student
 
-A lightweight, bilingual (**English / हिंदी**) web platform that helps students—especially from Tier-2, Tier-3, rural, low-income, Divyangjan (PwD), and Army/Defence family backgrounds—discover verified Indian scholarships, internships, fellowships, and grants with plain-language eligibility explanations and one-click readiness tracking.
+A lightweight, bilingual (**English / हिंदी**) web platform with an interactive **AI Eligibility & Performance Assistant** that helps students—especially from Tier-2, Tier-3, rural, low-income, Divyangjan (PwD), Girl Student, and Army/Defence family backgrounds—discover verified Indian scholarships, internships, fellowships, and challenges.
 
 ## Key Features
 - **Bilingual & Inclusive UI**: Instant **English / हिंदी** toggle and **Low-Bandwidth / High-Contrast** mode.

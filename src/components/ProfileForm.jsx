@@ -130,9 +130,16 @@ export default function ProfileForm({
         </div>
 
         <div className="mb-5">
-          <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-            {t("labelSpecialCategories")}
-          </span>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+              {t("labelSpecialCategories")}
+            </span>
+            {(profile.specialCategories || []).length > 0 && (
+              <span className="font-mono-num rounded-full bg-[var(--bg-accent-soft)] px-2 py-0.5 text-[0.7rem] font-bold text-[var(--brand-primary)]">
+                {(profile.specialCategories || []).length} {t("selectedCountSuffix")}
+              </span>
+            )}
+          </div>
           <span className="mb-2.5 block text-xs text-[var(--text-muted)]">
             {t("specialCatHint")}
           </span>
@@ -140,20 +147,22 @@ export default function ProfileForm({
             {SPECIAL_CATEGORIES.map((cat) => {
               const selected = (profile.specialCategories || []).includes(cat.id);
               return (
-                <button
+                <label
                   key={cat.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => onToggleSpecialCategory(cat.id)}
-                  className={`flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-xl border px-3 py-1.5 text-left text-xs font-semibold transition-colors ${
+                  className={`flex min-h-10 cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
                     selected
                       ? "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] text-[var(--brand-primary)]"
                       : "border-[var(--border-color)] bg-[var(--bg-page)] text-[var(--text-primary)] hover:border-[var(--border-strong)]"
                   }`}
                 >
+                  <input
+                    type="checkbox"
+                    checked={selected}
+                    onChange={() => onToggleSpecialCategory(cat.id)}
+                    className="h-4 w-4 shrink-0 cursor-pointer accent-[var(--brand-primary)]"
+                  />
                   <span>{lang === "hi" ? cat.hi : cat.en}</span>
-                  <span className="font-bold">{selected ? "✓" : "+"}</span>
-                </button>
+                </label>
               );
             })}
           </div>

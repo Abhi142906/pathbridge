@@ -17,6 +17,7 @@ export default function OpportunityDetailModal({
   onUpdateStatus,
   onApplySimulatedProfile,
   onBookMentor,
+  onAskAI,
   t
 }) {
   const [simProfile, setSimProfile] = useState(null);
@@ -496,6 +497,16 @@ export default function OpportunityDetailModal({
           >
             {t("btnMentor")}
           </button>
+
+          {onAskAI && (
+            <button
+              type="button"
+              onClick={() => onAskAI(opp.id, opp.title[lang])}
+              className="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-full border border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] px-4 py-2 text-xs font-semibold text-[var(--brand-primary)] hover:opacity-90 sm:text-sm"
+            >
+              ✦ {t("aiAskAboutOpp")}
+            </button>
+          )}
 
           {cardState.mentorSlot && (
             <span className="text-xs font-semibold text-[var(--success)]">

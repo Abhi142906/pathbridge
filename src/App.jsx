@@ -6,8 +6,10 @@ import OpportunityDetailModal from "./components/OpportunityDetailModal";
 import MentorModal from "./components/MentorModal";
 import OverviewPage from "./components/OverviewPage";
 import TrackerAboutPage from "./components/TrackerAboutPage";
+import AIAssistantDrawer from "./components/AIAssistantDrawer";
 import { DEFAULT_STATE, I18N, OPPORTUNITIES_DATA, SPECIAL_CATEGORIES } from "./data/pathbridgeData";
 import { evaluateOpportunity, formatINR } from "./utils/matcher";
+import { buildLocalAssistantReply } from "./utils/assistant";
 import { apiRequest, loadPersistedState, mergeServerSnapshot, persistState } from "./utils/api";
 
 const CATEGORIES = [
@@ -51,6 +53,9 @@ export default function App() {
   const [toastMsg, setToastMsg] = useState("");
   const [detailOppId, setDetailOppId] = useState(null);
   const [modalOppId, setModalOppId] = useState(null);
+  const [aiOpen, setAiOpen] = useState(false);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMessages, setAiMessages] = useState([]);
 
   const toastTimerRef = useRef(null);
   const lastFocusedRef = useRef(null);
@@ -483,6 +488,68 @@ export default function App() {
     }
   };
 
+  const askAssistant = async (question, opportunityId = null) => {
+    setAiLoading(true);
+    if (question) {
+      setAiMessages((prev) => [...prev, { role: "user", text: question }]);
+    }
+
+    try {
+      let reply = null;
+      if (backendAvailable) {
+        const res = await apiRequest(`/api/assistant?lang=${state.lang}`, {
+          method: "POST",
+          body: JSON.stringify({
+            question,
+            opportunityId,
+            profile: state.profile
+          })
+        });
+        reply = res?.reply || null;
+      }
+      if (!reply) {
+        reply = buildLocalAssistantReply({
+          question,
+          profile: state.profile,
+          opportunities: OPPORTUNITIES_DATA,
+          oppState: state.oppState,
+          opportunityId,
+          lang: state.lang
+        });
+      }
+      setAiMessages((prev) => [...prev, { role: "assistant", reply }]);
+    } catch {
+      const reply = buildLocalAssistantReply({
+        question,
+        profile: state.profile,
+        opportunities: OPPORTUNITIES_DATA,
+        oppState: state.oppState,
+        opportunityId,
+        lang: state.lang
+      });
+      setAiMessages((prev) => [...prev, { role: "assistant", reply }]);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const handleOpenAI = () => {
+    setAiOpen(true);
+    if (aiMessages.length === 0) {
+      askAssistant("", null);
+    }
+  };
+
+  const handleAskAIAboutOpp = (oppId, oppTitle) => {
+    setDetailOppId(null);
+    setAiOpen(true);
+    const prompt =
+      state.lang === "hi"
+        ? `${oppTitle} के लिए मेरी पात्रता समझाएं`
+        : `Explain my eligibility for ${oppTitle}`;
+    askAssistant(prompt, oppId);
+  };
+
   const handleOpenMentorModal = (oppId, triggerEl) => {
     lastFocusedRef.current = triggerEl;
     setModalOppId(oppId);
@@ -782,6 +849,7 @@ export default function App() {
         onUpdateStatus={handleUpdateStatus}
         onApplySimulatedProfile={handleApplySimulatedProfile}
         onBookMentor={handleOpenMentorModal}
+        onAskAI={handleAskAIAboutOpp}
         t={t}
       />
 
@@ -791,6 +859,27 @@ export default function App() {
         lang={state.lang}
         onClose={handleCloseMentorModal}
         onConfirm={handleConfirmMentor}
+        t={t}
+      />
+
+      {/* Floating Opportune AI Assistant Trigger */}
+      <button
+        type="button"
+        onClick={handleOpenAI}
+        className="fixed right-5 bottom-5 z-40 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--brand-primary)] px-4 py-2.5 text-xs font-bold text-[var(--brand-on-primary)] shadow-lg transition-transform hover:scale-105 high-contrast:shadow-none sm:text-sm"
+      >
+        <span aria-hidden="true">✦</span>
+        <span>{t("aiBtnLabel")}</span>
+      </button>
+
+      {/* Opportune AI Assistant Drawer */}
+      <AIAssistantDrawer
+        isOpen={aiOpen}
+        onClose={() => setAiOpen(false)}
+        messages={aiMessages}
+        onAsk={(q) => askAssistant(q, null)}
+        loading={aiLoading}
+        lang={state.lang}
         t={t}
       />
 

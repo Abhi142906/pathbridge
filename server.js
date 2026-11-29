@@ -20,6 +20,7 @@ const {
   resetDemoState
 } = require("./db");
 const { evaluateOpportunity } = require("./matcher");
+const { generateAssistantReply } = require("./assistant");
 
 const VALID_EDUCATION = new Set(["School 9-12", "Diploma", "Undergraduate", "Postgraduate"]);
 const VALID_TIERS = new Set(["Tier-1 Metro", "Tier-2 City", "Tier-3/Rural Town"]);
@@ -179,7 +180,27 @@ function createAppServer(db) {
 
       // Health Check
       if (req.method === "GET" && pathname === "/api/health") {
-        return sendJson(res, 200, { ok: true, service: "PathBridge API", database: "sqlite" });
+        return sendJson(res, 200, { ok: true, service: "Opportune AI API", database: "sqlite" });
+      }
+
+      // Opportune AI Assistant endpoint (analyzes eligibility & performance)
+      if (req.method === "POST" && pathname === "/api/assistant") {
+        const body = await readJsonBody(req);
+        const question = String(body.question ?? "");
+        const opportunityId = body.opportunityId ? String(body.opportunityId) : null;
+        const { profile } = getProfile(db);
+        const effectiveProfile = body.profile
+          ? validateProfilePayload(body.profile).data || profile
+          : profile;
+        const opportunities = listOpportunitiesWithState(db);
+        const reply = generateAssistantReply({
+          question,
+          profile: effectiveProfile,
+          opportunities,
+          opportunityId,
+          lang
+        });
+        return sendJson(res, 200, { ok: true, reply });
       }
 
       // Bootstrap full initial state
@@ -314,7 +335,7 @@ if (require.main === module) {
   const db = initDatabase();
   const server = createAppServer(db);
   server.listen(PORT, () => {
-    console.log(`PathBridge server running at http://localhost:${PORT}`);
+    console.log(`Opportune AI server running at http://localhost:${PORT}`);
   });
 }
 

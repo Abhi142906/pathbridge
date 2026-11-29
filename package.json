@@ -1,7 +1,7 @@
 {
-  "name": "pathbridge",
+  "name": "opportune-ai",
   "version": "1.0.0",
-  "description": "PathBridge — Opportunity Access for Every Student (Zero-dependency Node.js + SQLite backend + Low-bandwidth frontend)",
+  "description": "Opportune AI — Opportunity Access for Every Student (React + Vite + Node.js + SQLite + AI Eligibility Assistant)",
   "main": "server.js",
   "scripts": {
     "dev": "vite",

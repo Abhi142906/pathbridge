@@ -151,14 +151,16 @@ function evaluateOpportunity(opp, profile, lang = "en") {
 
   if (reqCats.length > 0) {
     const matchedReq = reqCats.filter((c) => studentCats.includes(c));
+    const matchedPrefToo = prefCats.filter((c) => studentCats.includes(c));
+    const combinedMatched = [...new Set([...matchedReq, ...matchedPrefToo])];
     if (matchedReq.length > 0) {
       specialPts = 15;
       specialMatched = true;
       reasons.push({
         gap: false,
         text: hi
-          ? `विशेष पात्रता मेल खाती है: ${formatCategoryList(matchedReq, "hi")}।`
-          : `Qualifies under dedicated category: ${formatCategoryList(matchedReq, "en")}.`
+          ? `विशेष पात्रता मेल खाती है: ${formatCategoryList(combinedMatched, "hi")}।`
+          : `Qualifies under dedicated/priority categories: ${formatCategoryList(combinedMatched, "en")}.`
       });
     } else {
       specialPts = 0;

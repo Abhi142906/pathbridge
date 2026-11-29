@@ -24,9 +24,6 @@ export default function OverviewPage({
       {/* Editorial Minimal Hero */}
       <section className="pt-4 pb-2">
         <div className="max-w-2xl">
-          <p className="m-0 mb-3 text-xs font-semibold uppercase tracking-widest text-[var(--brand-primary)]">
-            {t("heroBadge")}
-          </p>
           <h2 className="font-display m-0 text-3xl font-bold leading-tight text-[var(--text-primary)] sm:text-4xl">
             {t("heroTitle")}
           </h2>
