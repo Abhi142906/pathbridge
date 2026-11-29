@@ -1,0 +1,11 @@
+# Dependencies
+node_modules/
+
+# Local SQLite database & WAL runtime files
+*.db
+*.db-shm
+*.db-wal
+
+# OS & build/archive extras
+.DS_Store
+*.zip
