@@ -35,13 +35,22 @@ function formatCategoryList(ids, lang) {
 export function evaluateOpportunity(opp, profile, lang = "en") {
   let score = 0;
   const reasons = [];
+  const breakdown = [];
   const hi = lang === "hi";
   let missingRequiredCategory = false;
 
   // A. Education Level (30 points)
   const eduMatch = opp.eligibleEducation.includes(profile.educationLevel);
+  const eduPts = eduMatch ? 30 : 0;
+  score += eduPts;
+  breakdown.push({
+    key: "education",
+    label: hi ? "शैक्षणिक स्तर" : "Education Level",
+    earned: eduPts,
+    max: 30,
+    matched: eduMatch
+  });
   if (eduMatch) {
-    score += 30;
     reasons.push({
       gap: false,
       text: hi
@@ -59,8 +68,17 @@ export function evaluateOpportunity(opp, profile, lang = "en") {
 
   // B. Annual Family Income (20 points)
   const income = Number(profile.annualIncome) || 0;
+  const incomeMatch = opp.maxIncome === null || income <= opp.maxIncome;
+  const incomePts = incomeMatch ? 20 : 0;
+  score += incomePts;
+  breakdown.push({
+    key: "income",
+    label: hi ? "पारिवारिक आय (₹)" : "Family Income",
+    earned: incomePts,
+    max: 20,
+    matched: incomeMatch
+  });
   if (opp.maxIncome === null) {
-    score += 20;
     reasons.push({
       gap: false,
       text: hi
@@ -68,7 +86,6 @@ export function evaluateOpportunity(opp, profile, lang = "en") {
         : "No income cap — open to students from all family income backgrounds."
     });
   } else if (income <= opp.maxIncome) {
-    score += 20;
     reasons.push({
       gap: false,
       text: hi
@@ -85,27 +102,41 @@ export function evaluateOpportunity(opp, profile, lang = "en") {
   }
 
   // C. Town / City Tier Priority (15 points)
-  if (opp.preferredTiers.includes(profile.cityTier)) {
-    score += 15;
+  const tierMatch = opp.preferredTiers.includes(profile.cityTier);
+  const tierPts = tierMatch ? 15 : 8;
+  score += tierPts;
+  breakdown.push({
+    key: "tier",
+    label: hi ? "शहर / क्षेत्र प्राथमिकता" : "City Tier Priority",
+    earned: tierPts,
+    max: 15,
+    matched: tierMatch
+  });
+  if (tierMatch) {
     reasons.push({
       gap: false,
       text: hi
         ? `${profile.cityTier} के छात्रों को इस कार्यक्रम में विशेष प्राथमिकता दी जाती है।`
         : `Gives regional access priority to applicants from ${profile.cityTier} communities.`
     });
-  } else {
-    score += 8;
   }
 
   // D. Skill & Interest Overlap (up to 20 points)
   const skills = Array.isArray(profile.skills) ? profile.skills : [];
   const matchedSkills = opp.desiredSkills.filter((s) => skills.includes(s));
+  const skillPts =
+    matchedSkills.length > 0
+      ? Math.min(20, Math.round((matchedSkills.length / Math.min(3, opp.desiredSkills.length)) * 20))
+      : 0;
+  score += skillPts;
+  breakdown.push({
+    key: "skills",
+    label: hi ? "कौशल और रुचियाँ" : "Skills & Interests",
+    earned: skillPts,
+    max: 20,
+    matched: matchedSkills.length > 0
+  });
   if (matchedSkills.length > 0) {
-    const skillPts = Math.min(
-      20,
-      Math.round((matchedSkills.length / Math.min(3, opp.desiredSkills.length)) * 20)
-    );
-    score += skillPts;
     reasons.push({
       gap: false,
       text: hi
@@ -125,11 +156,14 @@ export function evaluateOpportunity(opp, profile, lang = "en") {
   const studentCats = Array.isArray(profile.specialCategories) ? profile.specialCategories : [];
   const reqCats = Array.isArray(opp.requiredCategories) ? opp.requiredCategories : [];
   const prefCats = Array.isArray(opp.preferredCategories) ? opp.preferredCategories : [];
+  let specialPts = 15;
+  let specialMatched = true;
 
   if (reqCats.length > 0) {
     const matchedReq = reqCats.filter((c) => studentCats.includes(c));
     if (matchedReq.length > 0) {
-      score += 15;
+      specialPts = 15;
+      specialMatched = true;
       reasons.push({
         gap: false,
         text: hi
@@ -137,6 +171,8 @@ export function evaluateOpportunity(opp, profile, lang = "en") {
           : `Qualifies under dedicated category: ${formatCategoryList(matchedReq, "en")}.`
       });
     } else {
+      specialPts = 0;
+      specialMatched = false;
       missingRequiredCategory = true;
       reasons.push({
         gap: true,
@@ -148,7 +184,8 @@ export function evaluateOpportunity(opp, profile, lang = "en") {
   } else if (prefCats.length > 0) {
     const matchedPref = prefCats.filter((c) => studentCats.includes(c));
     if (matchedPref.length > 0) {
-      score += 15;
+      specialPts = 15;
+      specialMatched = true;
       reasons.push({
         gap: false,
         text: hi
@@ -156,16 +193,26 @@ export function evaluateOpportunity(opp, profile, lang = "en") {
           : `Priority preference applies for: ${formatCategoryList(matchedPref, "en")}.`
       });
     } else {
-      score += 10;
+      specialPts = 10;
+      specialMatched = false;
     }
-  } else {
-    score += 15;
   }
+
+  score += specialPts;
+  breakdown.push({
+    key: "special",
+    label: hi ? "विशेष पात्रता / कोटा" : "Special / Priority Quota",
+    earned: specialPts,
+    max: 15,
+    matched: specialMatched
+  });
 
   const finalScore = missingRequiredCategory ? Math.min(45, score) : Math.min(100, score);
 
   return {
     score: finalScore,
+    cappedByQuota: missingRequiredCategory,
+    breakdown,
     reasons
   };
 }

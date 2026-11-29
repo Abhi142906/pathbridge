@@ -24,12 +24,7 @@ const { evaluateOpportunity } = require("./matcher");
 const VALID_EDUCATION = new Set(["School 9-12", "Diploma", "Undergraduate", "Postgraduate"]);
 const VALID_TIERS = new Set(["Tier-1 Metro", "Tier-2 City", "Tier-3/Rural Town"]);
 const VALID_SPECIAL_CATEGORIES = new Set(["pwd", "army_family", "first_gen", "girl_student"]);
-const VALID_STATUSES = new Set(["Saved", "Applied", "Under Review"]);
-const STATUS_TRANSITIONS = {
-  Saved: ["Applied"],
-  Applied: ["Under Review"],
-  "Under Review": []
-};
+const VALID_STATUSES = new Set(["Saved", "Docs Ready", "Applied", "Under Review", "Selected"]);
 
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
@@ -104,10 +99,12 @@ function buildScoredSnapshot(db, lang = "en", category = "all") {
   }));
 
   const eligibleMatches = scoredAll.filter((o) => o.evalResult.score >= 55).length;
-  const applicationsCompleted = scoredAll.filter(
-    (o) => o.application.status === "Applied" || o.application.status === "Under Review"
+  const docsReadyCount = scoredAll.filter((o) => o.application.status === "Docs Ready").length;
+  const applicationsCompleted = scoredAll.filter((o) =>
+    ["Applied", "Under Review", "Selected"].includes(o.application.status)
   ).length;
   const underReviewCount = scoredAll.filter((o) => o.application.status === "Under Review").length;
+  const selectedCount = scoredAll.filter((o) => o.application.status === "Selected").length;
 
   const filtered = scoredAll
     .filter((o) => category === "all" || o.category === category)
@@ -120,8 +117,10 @@ function buildScoredSnapshot(db, lang = "en", category = "all") {
     metrics: {
       totalOpportunities: scoredAll.length,
       eligibleMatches,
+      docsReadyCount,
       applicationsCompleted,
-      underReviewCount
+      underReviewCount,
+      selectedCount
     }
   };
 }
@@ -248,29 +247,25 @@ function createAppServer(db) {
         });
       }
 
-      // Advance Application Status Tracker (Saved -> Applied -> Under Review)
+      // Update Application Pipeline Status (Saved -> Docs Ready -> Applied -> Under Review -> Selected) & Note
       const statusMatch = pathname.match(/^\/api\/opportunities\/([^/]+)\/status$/);
       if (req.method === "PATCH" && statusMatch) {
         const oppId = decodeURIComponent(statusMatch[1]);
         const body = await readJsonBody(req);
-        const nextStatus = String(body.status ?? "");
+        const nextStatus = body.status !== undefined ? String(body.status) : null;
+        const noteUpdate = typeof body.note === "string" ? body.note.slice(0, 400) : undefined;
 
-        if (!VALID_STATUSES.has(nextStatus)) {
-          return sendJson(res, 400, { error: "Invalid status. Expected Saved, Applied, or Under Review." });
+        if (nextStatus !== null && !VALID_STATUSES.has(nextStatus)) {
+          return sendJson(res, 400, {
+            error: "Invalid status. Expected Saved, Docs Ready, Applied, Under Review, or Selected."
+          });
         }
 
         const opps = listOpportunitiesWithState(db);
         const target = opps.find((o) => o.id === oppId);
         if (!target) return sendJson(res, 404, { error: "Opportunity not found." });
 
-        const allowed = STATUS_TRANSITIONS[target.application.status] || [];
-        if (target.application.status !== nextStatus && !allowed.includes(nextStatus)) {
-          return sendJson(res, 409, {
-            error: `Cannot transition status from '${target.application.status}' to '${nextStatus}'.`
-          });
-        }
-
-        const result = updateApplicationStatus(db, oppId, nextStatus);
+        const result = updateApplicationStatus(db, oppId, nextStatus, noteUpdate);
         return sendJson(res, 200, {
           ok: true,
           opportunityId: oppId,

@@ -5,6 +5,8 @@ export default function MetricsBar({
   studentName,
   appliedOrReviewCount,
   underReviewCount,
+  selectedCount = 0,
+  docsReadyCount = 0,
   lang,
   t
 }) {
@@ -52,8 +54,8 @@ export default function MetricsBar({
         </div>
         <span className="mt-1 block text-xs text-[var(--text-secondary)]">
           {lang === "hi"
-            ? `${underReviewCount} समीक्षाधीन · ${totalOpportunities} कुल अवसर`
-            : `${underReviewCount} under review · ${totalOpportunities} total`}
+            ? `${docsReadyCount} दस्तावेज़ तैयार · ${underReviewCount} समीक्षाधीन · ${selectedCount} चयनित`
+            : `${docsReadyCount} docs ready · ${underReviewCount} under review · ${selectedCount} selected`}
         </span>
       </div>
     </section>

@@ -48,6 +48,7 @@ export function mergeServerSnapshot(prevState, snapshot) {
       nextOppState[opp.id] = {
         status: opp.application?.status || "Saved",
         checkedDocs: Array.isArray(opp.application?.checkedDocs) ? opp.application.checkedDocs : [],
+        note: typeof opp.application?.note === "string" ? opp.application.note : "",
         mentorSlot: opp.mentorBooking?.slot || null
       };
     });

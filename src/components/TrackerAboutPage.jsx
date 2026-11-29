@@ -1,18 +1,44 @@
+import { useState } from "react";
+import { PIPELINE_STAGES } from "../data/pathbridgeData";
+
 export default function TrackerAboutPage({
   evaluatedAll,
   oppState,
   lang,
   onInspect,
-  onAdvanceReview,
+  onUpdateStatus,
+  onSaveNote,
   onNavigate,
   t
 }) {
-  const activeApps = evaluatedAll.filter(({ opp }) => {
-    const st = oppState[opp.id]?.status;
-    return st === "Applied" || st === "Under Review";
+  const [stageFilter, setStageFilter] = useState("active");
+  const [noteDrafts, setNoteDrafts] = useState({});
+
+  const activeItems = evaluatedAll.filter(({ opp }) => {
+    const entry = oppState[opp.id];
+    if (!entry) return false;
+    return (
+      entry.status !== "Saved" ||
+      (entry.checkedDocs && entry.checkedDocs.length > 0) ||
+      Boolean(entry.note)
+    );
   });
 
+  const displayedItems =
+    stageFilter === "all"
+      ? evaluatedAll
+      : stageFilter === "active"
+        ? activeItems
+        : evaluatedAll.filter(({ opp }) => (oppState[opp.id]?.status || "Saved") === stageFilter);
+
   const bookedMentors = evaluatedAll.filter(({ opp }) => Boolean(oppState[opp.id]?.mentorSlot));
+
+  const stageCounts = PIPELINE_STAGES.reduce((acc, st) => {
+    acc[st.id] = evaluatedAll.filter(
+      ({ opp }) => (oppState[opp.id]?.status || "Saved") === st.id
+    ).length;
+    return acc;
+  }, {});
 
   const scoreWeights =
     lang === "hi"
@@ -33,56 +59,124 @@ export default function TrackerAboutPage({
 
   return (
     <div className="space-y-8">
-      {/* Live Application & Mentor Tracker */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <h2 className="font-display m-0 text-lg font-bold text-[var(--text-primary)]">
+      {/* 5-Stage Pipeline Overview */}
+      <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
+        <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="font-display m-0 text-xl font-bold text-[var(--text-primary)]">
               {t("trackerPageTitle")}
             </h2>
-            <span className="font-mono-num rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-xs font-bold text-[var(--brand-primary)]">
-              {activeApps.length}
-            </span>
           </div>
 
-          {activeApps.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] p-6 text-center">
-              <p className="m-0 mb-3 text-xs text-[var(--text-secondary)] sm:text-sm">
-                {t("trackerEmpty")}
-              </p>
+          <div className="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              onClick={() => setStageFilter("active")}
+              className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold ${
+                stageFilter === "active"
+                  ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
+                  : "border-[var(--border-color)] bg-transparent text-[var(--text-secondary)]"
+              }`}
+            >
+              Active ({activeItems.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => setStageFilter("all")}
+              className={`cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold ${
+                stageFilter === "all"
+                  ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
+                  : "border-[var(--border-color)] bg-transparent text-[var(--text-secondary)]"
+              }`}
+            >
+              {t("filterAll")} ({evaluatedAll.length})
+            </button>
+          </div>
+        </div>
+
+        {/* Clickable Stage Summary Counters */}
+        <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-5">
+          {PIPELINE_STAGES.map((st) => {
+            const active = stageFilter === st.id;
+            return (
               <button
+                key={st.id}
                 type="button"
-                onClick={() => onNavigate("opportunities")}
-                className="cursor-pointer rounded-full border-0 bg-[var(--brand-primary)] px-4 py-2 text-xs font-semibold text-[var(--brand-on-primary)]"
+                onClick={() => setStageFilter(active ? "active" : st.id)}
+                className={`cursor-pointer rounded-xl border p-3 text-left transition-colors ${
+                  active
+                    ? "border-[var(--brand-primary)] bg-[var(--bg-accent-soft)]"
+                    : "border-[var(--border-color)] bg-[var(--bg-page)] hover:border-[var(--border-strong)]"
+                }`}
               >
-                {t("heroBtnExplore")} →
+                <div className="font-mono-num text-lg font-bold text-[var(--text-primary)]">
+                  {stageCounts[st.id] || 0}
+                </div>
+                <div className="text-[0.72rem] font-semibold text-[var(--text-secondary)]">
+                  {lang === "hi" ? st.hi : st.en}
+                </div>
               </button>
-            </div>
-          ) : (
-            <div className="divide-y divide-[var(--border-color)]">
-              {activeApps.map(({ opp }) => {
-                const st = oppState[opp.id]?.status || "Saved";
-                return (
-                  <div
-                    key={opp.id}
-                    className="flex flex-col justify-between gap-2 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
-                  >
+            );
+          })}
+        </div>
+
+        {/* Pipeline Items with Stage Selector + Note Field */}
+        {displayedItems.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-page)] p-6 text-center">
+            <p className="m-0 mb-3 text-xs text-[var(--text-secondary)] sm:text-sm">
+              {t("trackerEmpty")}
+            </p>
+            <button
+              type="button"
+              onClick={() => onNavigate("opportunities")}
+              className="cursor-pointer rounded-full border-0 bg-[var(--brand-primary)] px-4 py-2 text-xs font-semibold text-[var(--brand-on-primary)]"
+            >
+              {t("heroBtnExplore")} →
+            </button>
+          </div>
+        ) : (
+          <div className="divide-y divide-[var(--border-color)]">
+            {displayedItems.map(({ opp, evalResult }) => {
+              const entry = oppState[opp.id] || { status: "Saved", checkedDocs: [], note: "" };
+              const currentNote =
+                noteDrafts[opp.id] !== undefined ? noteDrafts[opp.id] : entry.note || "";
+              const noteDirty =
+                noteDrafts[opp.id] !== undefined && noteDrafts[opp.id] !== (entry.note || "");
+
+              return (
+                <div key={opp.id} className="space-y-2.5 py-4 first:pt-0 last:pb-0">
+                  <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-bold text-[var(--text-primary)]">
-                        {opp.title[lang]}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="truncate text-sm font-bold text-[var(--text-primary)]">
+                          {opp.title[lang]}
+                        </span>
+                        <span className="font-mono-num text-xs font-semibold text-[var(--brand-primary)]">
+                          {evalResult.score}%
+                        </span>
                       </div>
-                      <div className="text-xs font-semibold text-[var(--success)]">✓ {st}</div>
+                      <div className="font-mono-num mt-0.5 text-xs text-[var(--text-muted)]">
+                        {entry.checkedDocs.length}/{opp.documents.length} {t("docsShortLabel")} ·{" "}
+                        {opp.organization[lang]}
+                      </div>
                     </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      {st === "Applied" && (
-                        <button
-                          type="button"
-                          onClick={() => onAdvanceReview(opp.id)}
-                          className="cursor-pointer rounded-full border border-[var(--border-strong)] bg-transparent px-3 py-1 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
+
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
+                      <label className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                        <span>{t("pipelineStageLabel")}</span>
+                        <select
+                          value={entry.status}
+                          onChange={(e) => onUpdateStatus(opp.id, e.target.value)}
+                          className="cursor-pointer rounded-full border border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)]"
                         >
-                          {t("btnAdvanceReview")}
-                        </button>
-                      )}
+                          {PIPELINE_STAGES.map((st) => (
+                            <option key={st.id} value={st.id}>
+                              {lang === "hi" ? st.hi : st.en}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+
                       <button
                         type="button"
                         onClick={() => onInspect(opp.id)}
@@ -92,13 +186,38 @@ export default function TrackerAboutPage({
                       </button>
                     </div>
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
 
-        {/* Booked Mentor Reviews */}
+                  {/* Personal Application Note */}
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+                    <input
+                      type="text"
+                      value={currentNote}
+                      onChange={(e) =>
+                        setNoteDrafts((prev) => ({ ...prev, [opp.id]: e.target.value }))
+                      }
+                      placeholder={t("appNotePlaceholder")}
+                      aria-label={`${t("appNoteLabel")} - ${opp.title[lang]}`}
+                      className="flex-1 rounded-full border border-[var(--border-color)] bg-[var(--bg-page)] px-3.5 py-1.5 text-xs text-[var(--text-primary)]"
+                    />
+                    {noteDirty && (
+                      <button
+                        type="button"
+                        onClick={() => onSaveNote(opp.id, currentNote)}
+                        className="shrink-0 cursor-pointer rounded-full border-0 bg-[var(--brand-primary)] px-3.5 py-1.5 text-xs font-semibold text-[var(--brand-on-primary)]"
+                      >
+                        {t("saveNoteBtn")}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Booked Mentor Reviews + Scoring & Architecture */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
           <div className="mb-4 flex items-center justify-between gap-2">
             <h2 className="font-display m-0 text-lg font-bold text-[var(--text-primary)]">
@@ -140,10 +259,7 @@ export default function TrackerAboutPage({
             </div>
           )}
         </section>
-      </div>
 
-      {/* Scoring & Architecture Breakdown */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
           <h3 className="font-display m-0 mb-4 text-base font-bold text-[var(--text-primary)]">
             {t("howItWorksTitle")}
@@ -163,46 +279,6 @@ export default function TrackerAboutPage({
                 </div>
               </div>
             ))}
-          </div>
-        </section>
-
-        <section className="rounded-2xl border border-[var(--border-color)] bg-[var(--bg-surface)] p-6">
-          <h3 className="font-display m-0 mb-4 text-base font-bold text-[var(--text-primary)]">
-            {t("archTitle")}
-          </h3>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-xl bg-[var(--bg-page)] p-3.5">
-              <div className="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--brand-primary)]">
-                Frontend
-              </div>
-              <div className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                React 19 + Vite 8 + Tailwind CSS · 4 themes &amp; 3 font pairings · Offline fallback
-              </div>
-            </div>
-            <div className="rounded-xl bg-[var(--bg-page)] p-3.5">
-              <div className="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--brand-primary)]">
-                Backend &amp; DB
-              </div>
-              <div className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Zero-dependency Node.js REST API + SQLite (node:sqlite) persistence
-              </div>
-            </div>
-            <div className="rounded-xl bg-[var(--bg-page)] p-3.5">
-              <div className="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--success)]">
-                Inclusive Access
-              </div>
-              <div className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Dedicated matching for Divyangjan (PwD), Army wards &amp; Tier-3 students
-              </div>
-            </div>
-            <div className="rounded-xl bg-[var(--bg-page)] p-3.5">
-              <div className="text-[0.7rem] font-bold uppercase tracking-wider text-[var(--warning)]">
-                Low-Bandwidth
-              </div>
-              <div className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                Lite HC theme strips transitions for 2G/3G networks &amp; budget screens
-              </div>
-            </div>
           </div>
         </section>
       </div>

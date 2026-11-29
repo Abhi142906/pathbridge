@@ -8,6 +8,8 @@ export default function OverviewPage({
   totalOpportunities,
   appliedOrReviewCount,
   underReviewCount,
+  docsReadyCount,
+  selectedCount,
   topMatches,
   onNavigate,
   onSelectPersona,
@@ -59,6 +61,8 @@ export default function OverviewPage({
         studentName={state.profile.fullName}
         appliedOrReviewCount={appliedOrReviewCount}
         underReviewCount={underReviewCount}
+        docsReadyCount={docsReadyCount}
+        selectedCount={selectedCount}
         lang={lang}
         t={t}
       />

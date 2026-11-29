@@ -11,11 +11,27 @@ import { evaluateOpportunity, formatINR } from "./utils/matcher";
 import { apiRequest, loadPersistedState, mergeServerSnapshot, persistState } from "./utils/api";
 
 const CATEGORIES = [
-  { id: "all", i18nKey: "filterAll" },
-  { id: "Scholarship", i18nKey: "filterScholarship" },
-  { id: "Internship", i18nKey: "filterInternship" },
-  { id: "Fellowship", i18nKey: "filterFellowship" },
-  { id: "Grant", i18nKey: "filterGrant" }
+  { id: "all", i18nKey: "filterAll", match: () => true },
+  {
+    id: "scholarships_grants",
+    i18nKey: "filterScholarshipsGrants",
+    match: (opp) => opp.category === "Scholarship" || opp.category === "Grant"
+  },
+  {
+    id: "Fellowship",
+    i18nKey: "filterFellowships",
+    match: (opp) => opp.category === "Fellowship"
+  },
+  {
+    id: "Challenge",
+    i18nKey: "filterChallenges",
+    match: (opp) => opp.category === "Challenge" || opp.id === "smart-india-prototype-grant"
+  },
+  {
+    id: "Internship",
+    i18nKey: "filterInternships",
+    match: (opp) => opp.category === "Internship"
+  }
 ];
 
 const VALID_PAGES = new Set(["overview", "profile", "opportunities", "tracker"]);
@@ -125,9 +141,10 @@ export default function App() {
 
   const rankedOpportunities = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const activeCatObj = CATEGORIES.find((c) => c.id === state.activeCategory) || CATEGORIES[0];
     return evaluatedAll
       .filter(({ opp, evalResult }) => {
-        if (state.activeCategory !== "all" && opp.category !== state.activeCategory) return false;
+        if (!activeCatObj.match(opp)) return false;
         if (state.eligibleOnly && evalResult.score < 55) return false;
         if (q) {
           const hay = `${opp.title.en} ${opp.title.hi} ${opp.organization.en} ${opp.summary.en} ${opp.desiredSkills.join(" ")}`.toLowerCase();
@@ -143,18 +160,30 @@ export default function App() {
       });
   }, [evaluatedAll, state.activeCategory, state.eligibleOnly, state.sortBy, searchQuery]);
 
+  const categoryEligibleCounts = useMemo(() => {
+    const counts = {};
+    CATEGORIES.forEach((cat) => {
+      counts[cat.id] = evaluatedAll.filter(
+        ({ opp, evalResult }) => cat.match(opp) && evalResult.score >= 55
+      ).length;
+    });
+    return counts;
+  }, [evaluatedAll]);
+
   const eligibleCount = useMemo(
     () => evaluatedAll.filter(({ evalResult }) => evalResult.score >= 55).length,
     [evaluatedAll]
   );
 
-  const { appliedOrReviewCount, underReviewCount } = useMemo(() => {
+  const { appliedOrReviewCount, underReviewCount, docsReadyCount, selectedCount } = useMemo(() => {
     const entries = Object.values(state.oppState);
     return {
-      appliedOrReviewCount: entries.filter(
-        (o) => o.status === "Applied" || o.status === "Under Review"
+      appliedOrReviewCount: entries.filter((o) =>
+        ["Applied", "Under Review", "Selected"].includes(o.status)
       ).length,
-      underReviewCount: entries.filter((o) => o.status === "Under Review").length
+      underReviewCount: entries.filter((o) => o.status === "Under Review").length,
+      docsReadyCount: entries.filter((o) => o.status === "Docs Ready").length,
+      selectedCount: entries.filter((o) => o.status === "Selected").length
     };
   }, [state.oppState]);
 
@@ -288,18 +317,37 @@ export default function App() {
 
   const handleToggleDoc = async (oppId, docId, checked) => {
     let nextDocs = [];
+    let autoNextStatus = null;
+    const targetOpp = OPPORTUNITIES_DATA.find((o) => o.id === oppId);
+    const totalDocs = targetOpp ? targetOpp.documents.length : 0;
+
     setState((prev) => {
-      const current = prev.oppState[oppId] || { status: "Saved", checkedDocs: [], mentorSlot: null };
+      const current = prev.oppState[oppId] || {
+        status: "Saved",
+        checkedDocs: [],
+        note: "",
+        mentorSlot: null
+      };
       nextDocs = checked
         ? current.checkedDocs.includes(docId)
           ? current.checkedDocs
           : [...current.checkedDocs, docId]
         : current.checkedDocs.filter((id) => id !== docId);
+
+      let nextStatus = current.status;
+      if (totalDocs > 0 && nextDocs.length === totalDocs && current.status === "Saved") {
+        nextStatus = "Docs Ready";
+        autoNextStatus = "Docs Ready";
+      } else if (nextDocs.length < totalDocs && current.status === "Docs Ready") {
+        nextStatus = "Saved";
+        autoNextStatus = "Saved";
+      }
+
       return {
         ...prev,
         oppState: {
           ...prev.oppState,
-          [oppId]: { ...current, checkedDocs: nextDocs }
+          [oppId]: { ...current, checkedDocs: nextDocs, status: nextStatus }
         }
       };
     });
@@ -310,6 +358,12 @@ export default function App() {
           method: "PATCH",
           body: JSON.stringify({ checkedDocs: nextDocs })
         });
+        if (autoNextStatus) {
+          await apiRequest(`/api/opportunities/${encodeURIComponent(oppId)}/status?lang=${state.lang}`, {
+            method: "PATCH",
+            body: JSON.stringify({ status: autoNextStatus })
+          });
+        }
       } catch (err) {
         showToast(err.message);
       }
@@ -323,7 +377,7 @@ export default function App() {
       oppState: {
         ...prev.oppState,
         [oppId]: {
-          ...(prev.oppState[oppId] || { checkedDocs: [], mentorSlot: null }),
+          ...(prev.oppState[oppId] || { checkedDocs: [], note: "", mentorSlot: null }),
           status: "Applied"
         }
       }
@@ -346,14 +400,14 @@ export default function App() {
     }
   };
 
-  const handleAdvanceReview = async (oppId) => {
+  const handleUpdateStatus = async (oppId, nextStatus) => {
     setState((prev) => ({
       ...prev,
       oppState: {
         ...prev.oppState,
         [oppId]: {
-          ...(prev.oppState[oppId] || { checkedDocs: [], mentorSlot: null }),
-          status: "Under Review"
+          ...(prev.oppState[oppId] || { checkedDocs: [], note: "", mentorSlot: null }),
+          status: nextStatus
         }
       }
     }));
@@ -365,9 +419,63 @@ export default function App() {
           `/api/opportunities/${encodeURIComponent(oppId)}/status?lang=${state.lang}`,
           {
             method: "PATCH",
-            body: JSON.stringify({ status: "Under Review" })
+            body: JSON.stringify({ status: nextStatus })
           }
         );
+        if (snapshot) setState((prev) => mergeServerSnapshot(prev, snapshot));
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+  };
+
+  const handleSaveNote = async (oppId, noteText) => {
+    setState((prev) => ({
+      ...prev,
+      oppState: {
+        ...prev.oppState,
+        [oppId]: {
+          ...(prev.oppState[oppId] || { status: "Saved", checkedDocs: [], mentorSlot: null }),
+          note: noteText
+        }
+      }
+    }));
+    showToast(t("noteSavedToast"));
+
+    if (backendAvailable) {
+      try {
+        const snapshot = await apiRequest(
+          `/api/opportunities/${encodeURIComponent(oppId)}/status?lang=${state.lang}`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({ note: noteText })
+          }
+        );
+        if (snapshot) setState((prev) => mergeServerSnapshot(prev, snapshot));
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+  };
+
+  const handleApplySimulatedProfile = async (simProfile) => {
+    const cleaned = {
+      ...simProfile,
+      fullName: (simProfile.fullName || state.profile.fullName).trim() || "Student"
+    };
+    setState((prev) => ({
+      ...prev,
+      profileSaved: true,
+      profile: cleaned
+    }));
+    showToast(t("whatIfAppliedToast"));
+
+    if (backendAvailable) {
+      try {
+        const snapshot = await apiRequest(`/api/profile?lang=${state.lang}`, {
+          method: "PUT",
+          body: JSON.stringify({ ...cleaned, profileSaved: true })
+        });
         if (snapshot) setState((prev) => mergeServerSnapshot(prev, snapshot));
       } catch (err) {
         showToast(err.message);
@@ -446,6 +554,8 @@ export default function App() {
             totalOpportunities={OPPORTUNITIES_DATA.length}
             appliedOrReviewCount={appliedOrReviewCount}
             underReviewCount={underReviewCount}
+            docsReadyCount={docsReadyCount}
+            selectedCount={selectedCount}
             topMatches={sortedByScore.slice(0, 3)}
             onNavigate={navigate}
             onSelectPersona={handleSelectPersona}
@@ -582,23 +692,21 @@ export default function App() {
               >
                 {CATEGORIES.map((cat) => {
                   const active = state.activeCategory === cat.id;
-                  const label =
-                    cat.id === "all"
-                      ? `${t(cat.i18nKey)} (${OPPORTUNITIES_DATA.length})`
-                      : t(cat.i18nKey);
+                  const matchCount = categoryEligibleCounts[cat.id] ?? 0;
                   return (
                     <button
                       key={cat.id}
                       type="button"
                       onClick={() => setState((prev) => ({ ...prev, activeCategory: cat.id }))}
                       aria-pressed={active}
-                      className={`cursor-pointer rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
+                      className={`inline-flex cursor-pointer items-center gap-1.5 rounded-full border px-3.5 py-1 text-xs font-semibold transition-colors ${
                         active
                           ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
                           : "border-[var(--border-color)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                       }`}
                     >
-                      {label}
+                      <span>{t(cat.i18nKey)}</span>
+                      <span className="font-mono-num text-[0.7rem] opacity-80">{matchCount}</span>
                     </button>
                   );
                 })}
@@ -644,22 +752,25 @@ export default function App() {
             oppState={state.oppState}
             lang={state.lang}
             onInspect={setDetailOppId}
-            onAdvanceReview={handleAdvanceReview}
+            onUpdateStatus={handleUpdateStatus}
+            onSaveNote={handleSaveNote}
             onNavigate={navigate}
             t={t}
           />
         )}
       </main>
 
-      {/* Interactive Detail & Document Readiness Drawer/Modal */}
+      {/* Interactive Detail, What-If Simulator & Document Readiness Modal */}
       <OpportunityDetailModal
         opp={activeDetailItem?.opp || null}
+        profile={state.profile}
         evalResult={activeDetailItem?.evalResult || null}
         cardState={
           activeDetailItem
             ? state.oppState[activeDetailItem.opp.id] || {
                 status: "Saved",
                 checkedDocs: [],
+                note: "",
                 mentorSlot: null
               }
             : null
@@ -668,7 +779,8 @@ export default function App() {
         onClose={() => setDetailOppId(null)}
         onToggleDoc={handleToggleDoc}
         onApplyOneClick={handleApplyOneClick}
-        onAdvanceReview={handleAdvanceReview}
+        onUpdateStatus={handleUpdateStatus}
+        onApplySimulatedProfile={handleApplySimulatedProfile}
         onBookMentor={handleOpenMentorModal}
         t={t}
       />
