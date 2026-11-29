@@ -79,7 +79,33 @@ export const I18N = {
     mentorToast: "15-min mentor review booked! Details shown on the card.",
     resetToast: "Demo state reset.",
     perYear: "/ year",
-    editProfileToggle: "Edit Profile"
+    editProfileToggle: "Edit Profile",
+    navOverview: "Home",
+    navProfile: "Profile",
+    navOpportunities: "Opportunities",
+    navTracker: "Tracker & Info",
+    heroBadge: "Pune Hacks • Lightweight & Offline-Ready",
+    heroTitle: "Find Verified Scholarships & Internships in 30 Seconds.",
+    heroSubtitle: "No jargon. Instant eligibility score, document checklists, and 1-click readiness for every Indian student.",
+    heroBtnExplore: "Explore Matches",
+    heroBtnProfile: "Edit My Profile",
+    personasTitle: "Try a Student Persona (1-Click Demo)",
+    personasSubtitle: "Switch profiles to see live eligibility & quota matching update instantly:",
+    topMatchesTitle: "Top Matches For You",
+    viewAllBtn: "View All",
+    searchPlaceholder: "Search scholarship, DRDO, PwD, Python...",
+    btnInspect: "Details & Checklist",
+    btnQuickApply: "1-Click Apply",
+    docsShortLabel: "docs ready",
+    profileImpactTitle: "Live Eligibility Preview",
+    profileImpactDesc: "Your current profile matches:",
+    unlockedSpecialTitle: "Unlocked Special Schemes",
+    trackerPageTitle: "Application & Mentor Tracker",
+    trackerEmpty: "No applications submitted yet. Click '1-Click Apply' on any opportunity to track it here.",
+    mentorListTitle: "Booked 15-Min Mentor Reviews",
+    mentorListEmpty: "No mentor sessions booked yet.",
+    howItWorksTitle: "How PathBridge Works (100-Pt Scoring)",
+    archTitle: "Tech & Accessibility Highlights"
   },
   hi: {
     appTitle: "पाथब्रिज (PathBridge)",
@@ -157,7 +183,33 @@ export const I18N = {
     mentorToast: "15-मिनट का मेंटर रिव्यू बुक हो गया है!",
     resetToast: "डेमो डेटा रीसेट किया गया।",
     perYear: "/ वर्ष",
-    editProfileToggle: "प्रोफ़ाइल बदलें"
+    editProfileToggle: "प्रोफ़ाइल बदलें",
+    navOverview: "होम",
+    navProfile: "प्रोफ़ाइल",
+    navOpportunities: "अवसर",
+    navTracker: "ट्रैकर व जानकारी",
+    heroBadge: "पुणे हैक्स • हल्का और ऑफ़लाइन-रेडी",
+    heroTitle: "30 सेकंड में सही छात्रवृत्ति और इंटर्नशिप खोजें।",
+    heroSubtitle: "बिना कठिन भाषा के — तुरंत पात्रता स्कोर, दस्तावेज़ सूची और वन-क्लिक आवेदन तैयारी।",
+    heroBtnExplore: "सभी अवसर देखें",
+    heroBtnProfile: "प्रोफ़ाइल संपादित करें",
+    personasTitle: "डेमो छात्र प्रोफ़ाइल चुनें (1-क्लिक टेस्ट)",
+    personasSubtitle: "पात्रता और कोटा मिलान तुरंत देखने के लिए किसी भी छात्र की प्रोफ़ाइल चुनें:",
+    topMatchesTitle: "आपके लिए शीर्ष अवसर",
+    viewAllBtn: "सभी देखें",
+    searchPlaceholder: "खोजें: छात्रवृत्ति, DRDO, PwD, Python...",
+    btnInspect: "विवरण व दस्तावेज़",
+    btnQuickApply: "वन-क्लिक आवेदन",
+    docsShortLabel: "दस्तावेज़ तैयार",
+    profileImpactTitle: "लाइव पात्रता पूर्वावलोकन",
+    profileImpactDesc: "आपकी वर्तमान प्रोफ़ाइल मेल खाती है:",
+    unlockedSpecialTitle: "अनलॉक विशेष योजनाएं",
+    trackerPageTitle: "आवेदन और मेंटर ट्रैकर",
+    trackerEmpty: "अभी तक कोई आवेदन नहीं हुआ है। ट्रैक करने के लिए किसी भी अवसर पर 'वन-क्लिक आवेदन' दबाएं।",
+    mentorListTitle: "बुक किए गए 15-मिनट मेंटर रिव्यू",
+    mentorListEmpty: "अभी तक कोई मेंटर सत्र बुक नहीं है।",
+    howItWorksTitle: "पाथब्रिज कैसे काम करता है (100-अंक स्कोरिंग)",
+    archTitle: "तकनीक और एक्सेसिबिलिटी विशेषताएं"
   }
 };
 
@@ -559,6 +611,65 @@ export const DEFAULT_STATE = {
     "foundation-merit-tech-grant": { status: "Saved", checkedDocs: ["marksheet"], mentorSlot: null }
   }
 };
+
+export const DEMO_PERSONAS = [
+  {
+    id: "tier3-coder",
+    icon: "💻",
+    label: { en: "Tier-3 UG Coder", hi: "टियर-3 स्नातक कोडर" },
+    sub: { en: "₹3.2L • Python, Web", hi: "₹3.2L • Python, वेब" },
+    profile: {
+      fullName: "Ananya Verma",
+      educationLevel: "Undergraduate",
+      annualIncome: 320000,
+      cityTier: "Tier-3/Rural Town",
+      skills: ["Python", "Web Development", "Merit Scholarship"],
+      specialCategories: ["girl_student"]
+    }
+  },
+  {
+    id: "pwd-diploma",
+    icon: "♿",
+    label: { en: "Divyangjan (PwD) Student", hi: "दिव्यांगजन (PwD) छात्र" },
+    sub: { en: "₹2.4L • Diploma • PwD", hi: "₹2.4L • डिप्लोमा • PwD" },
+    profile: {
+      fullName: "Aarav Patel",
+      educationLevel: "Diploma",
+      annualIncome: 240000,
+      cityTier: "Tier-2 City",
+      skills: ["Core Engineering", "Design", "Web Development"],
+      specialCategories: ["pwd"]
+    }
+  },
+  {
+    id: "army-ward",
+    icon: "🎖️",
+    label: { en: "Army / Defence Ward", hi: "सैन्य / रक्षा परिवार" },
+    sub: { en: "UG • Defence Family", hi: "स्नातक • सैन्य परिवार" },
+    profile: {
+      fullName: "Riya Rathore",
+      educationLevel: "Undergraduate",
+      annualIncome: 550000,
+      cityTier: "Tier-2 City",
+      skills: ["Core Engineering", "Research", "Public Speaking"],
+      specialCategories: ["army_family", "girl_student"]
+    }
+  },
+  {
+    id: "rural-school",
+    icon: "🏫",
+    label: { en: "Rural Class 10 Innovator", hi: "ग्रामीण कक्षा 10 छात्र" },
+    sub: { en: "₹1.5L • School 9-12", hi: "₹1.5L • स्कूल 9-12" },
+    profile: {
+      fullName: "Karan Mahto",
+      educationLevel: "School 9-12",
+      annualIncome: 150000,
+      cityTier: "Tier-3/Rural Town",
+      skills: ["Research", "Python", "Merit Scholarship"],
+      specialCategories: ["first_gen"]
+    }
+  }
+];
 
 export const MENTOR_SLOTS = [
   "Today, 6:00 PM – 6:15 PM IST",

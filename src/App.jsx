@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Header from "./components/Header";
-import MetricsBar from "./components/MetricsBar";
 import ProfileForm from "./components/ProfileForm";
 import OpportunityCard from "./components/OpportunityCard";
+import OpportunityDetailModal from "./components/OpportunityDetailModal";
 import MentorModal from "./components/MentorModal";
-import { DEFAULT_STATE, I18N, OPPORTUNITIES_DATA } from "./data/pathbridgeData";
-import { evaluateOpportunity } from "./utils/matcher";
+import OverviewPage from "./components/OverviewPage";
+import TrackerAboutPage from "./components/TrackerAboutPage";
+import { DEFAULT_STATE, I18N, OPPORTUNITIES_DATA, SPECIAL_CATEGORIES } from "./data/pathbridgeData";
+import { evaluateOpportunity, formatINR } from "./utils/matcher";
 import { apiRequest, loadPersistedState, mergeServerSnapshot, persistState } from "./utils/api";
 
 const CATEGORIES = [
@@ -16,11 +18,22 @@ const CATEGORIES = [
   { id: "Grant", i18nKey: "filterGrant" }
 ];
 
+const VALID_PAGES = new Set(["overview", "profile", "opportunities", "tracker"]);
+
+function getPageFromHash() {
+  if (typeof window === "undefined") return "overview";
+  const raw = window.location.hash.replace(/^#/, "");
+  return VALID_PAGES.has(raw) ? raw : "overview";
+}
+
 export default function App() {
   const [state, setState] = useState(() => loadPersistedState());
+  const [activePage, setActivePage] = useState(() => getPageFromHash());
+  const [searchQuery, setSearchQuery] = useState("");
   const [backendAvailable, setBackendAvailable] = useState(false);
   const [saveFeedbackVisible, setSaveFeedbackVisible] = useState(false);
   const [toastMsg, setToastMsg] = useState("");
+  const [detailOppId, setDetailOppId] = useState(null);
   const [modalOppId, setModalOppId] = useState(null);
 
   const toastTimerRef = useRef(null);
@@ -35,6 +48,21 @@ export default function App() {
     setToastMsg(msg);
     clearTimeout(toastTimerRef.current);
     toastTimerRef.current = setTimeout(() => setToastMsg(""), 3200);
+  }, []);
+
+  const navigate = useCallback((pageId) => {
+    if (!VALID_PAGES.has(pageId)) return;
+    setActivePage(pageId);
+    if (typeof window !== "undefined") {
+      window.location.hash = pageId;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, []);
+
+  useEffect(() => {
+    const onHashChange = () => setActivePage(getPageFromHash());
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
   // Sync body class and document language
@@ -79,22 +107,30 @@ export default function App() {
     [state.profile, state.lang]
   );
 
-  const rankedOpportunities = useMemo(
-    () =>
-      evaluatedAll
-        .filter(
-          ({ opp, evalResult }) =>
-            (state.activeCategory === "all" || opp.category === state.activeCategory) &&
-            (!state.eligibleOnly || evalResult.score >= 55)
-        )
-        .sort((a, b) => {
-          if (state.sortBy === "deadline") {
-            return new Date(a.opp.deadline) - new Date(b.opp.deadline);
-          }
-          return b.evalResult.score - a.evalResult.score;
-        }),
-    [evaluatedAll, state.activeCategory, state.eligibleOnly, state.sortBy]
+  const sortedByScore = useMemo(
+    () => [...evaluatedAll].sort((a, b) => b.evalResult.score - a.evalResult.score),
+    [evaluatedAll]
   );
+
+  const rankedOpportunities = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return evaluatedAll
+      .filter(({ opp, evalResult }) => {
+        if (state.activeCategory !== "all" && opp.category !== state.activeCategory) return false;
+        if (state.eligibleOnly && evalResult.score < 55) return false;
+        if (q) {
+          const hay = `${opp.title.en} ${opp.title.hi} ${opp.organization.en} ${opp.summary.en} ${opp.desiredSkills.join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (state.sortBy === "deadline") {
+          return new Date(a.opp.deadline) - new Date(b.opp.deadline);
+        }
+        return b.evalResult.score - a.evalResult.score;
+      });
+  }, [evaluatedAll, state.activeCategory, state.eligibleOnly, state.sortBy, searchQuery]);
 
   const eligibleCount = useMemo(
     () => evaluatedAll.filter(({ evalResult }) => evalResult.score >= 55).length,
@@ -160,6 +196,28 @@ export default function App() {
     });
   };
 
+  const handleSelectPersona = async (persona) => {
+    const nextProfile = structuredClone(persona.profile);
+    setState((prev) => ({
+      ...prev,
+      profileSaved: true,
+      profile: nextProfile
+    }));
+    showToast(`${persona.icon} ${persona.label[state.lang]}`);
+
+    if (backendAvailable) {
+      try {
+        const snapshot = await apiRequest(`/api/profile?lang=${state.lang}`, {
+          method: "PUT",
+          body: JSON.stringify({ ...nextProfile, profileSaved: true })
+        });
+        if (snapshot) setState((prev) => mergeServerSnapshot(prev, snapshot));
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+  };
+
   const handleSaveProfile = async () => {
     const cleanedProfile = {
       ...state.profile,
@@ -192,6 +250,7 @@ export default function App() {
     fresh.lang = state.lang;
     fresh.highContrast = state.highContrast;
     setSaveFeedbackVisible(false);
+    setSearchQuery("");
 
     if (backendAvailable) {
       try {
@@ -333,6 +392,11 @@ export default function App() {
     }
   };
 
+  const activeDetailItem = useMemo(
+    () => evaluatedAll.find((item) => item.opp.id === detailOppId) || null,
+    [evaluatedAll, detailOppId]
+  );
+
   const activeModalOpp = useMemo(
     () => OPPORTUNITIES_DATA.find((o) => o.id === modalOppId) || null,
     [modalOppId]
@@ -341,6 +405,10 @@ export default function App() {
   return (
     <div className="min-h-screen bg-[var(--bg-page)] text-[var(--text-primary)]">
       <Header
+        activePage={activePage}
+        onNavigate={navigate}
+        eligibleCount={eligibleCount}
+        appliedCount={appliedOrReviewCount}
         lang={state.lang}
         highContrast={state.highContrast}
         onToggleLang={handleToggleLang}
@@ -348,52 +416,130 @@ export default function App() {
         t={t}
       />
 
-      <main className="mx-auto w-full max-w-[1180px] px-4 pb-12">
-        <MetricsBar
-          eligibleCount={eligibleCount}
-          totalOpportunities={OPPORTUNITIES_DATA.length}
-          profileSaved={state.profileSaved}
-          studentName={state.profile.fullName}
-          appliedOrReviewCount={appliedOrReviewCount}
-          underReviewCount={underReviewCount}
-          lang={state.lang}
-          t={t}
-        />
-
-        <div className="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[360px_1fr]">
-          <ProfileForm
-            profile={state.profile}
-            lang={state.lang}
-            saveFeedbackVisible={saveFeedbackVisible}
-            onFieldChange={handleFieldChange}
-            onToggleSkill={handleToggleSkill}
-            onToggleSpecialCategory={handleToggleSpecialCategory}
-            onSaveProfile={handleSaveProfile}
-            onResetDemo={handleResetDemo}
+      <main className="mx-auto w-full max-w-[1180px] px-4 py-5 pb-14">
+        {/* PAGE 1: OVERVIEW (HOME) */}
+        {activePage === "overview" && (
+          <OverviewPage
+            state={state}
+            eligibleCount={eligibleCount}
+            totalOpportunities={OPPORTUNITIES_DATA.length}
+            appliedOrReviewCount={appliedOrReviewCount}
+            underReviewCount={underReviewCount}
+            topMatches={sortedByScore.slice(0, 3)}
+            onNavigate={navigate}
+            onSelectPersona={handleSelectPersona}
+            onInspect={setDetailOppId}
+            onApplyOneClick={handleApplyOneClick}
             t={t}
           />
+        )}
 
+        {/* PAGE 2: PROFILE BUILDER + LIVE ELIGIBILITY SIDEBAR */}
+        {activePage === "profile" && (
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[1.15fr_0.85fr]">
+            <ProfileForm
+              profile={state.profile}
+              lang={state.lang}
+              saveFeedbackVisible={saveFeedbackVisible}
+              onFieldChange={handleFieldChange}
+              onToggleSkill={handleToggleSkill}
+              onToggleSpecialCategory={handleToggleSpecialCategory}
+              onSaveProfile={handleSaveProfile}
+              onResetDemo={handleResetDemo}
+              t={t}
+            />
+
+            <aside className="space-y-4">
+              <div className="rounded-2xl border-[1.5px] border-[var(--border-color)] bg-[var(--bg-surface)] p-5 shadow-sm high-contrast:shadow-none">
+                <h3 className="m-0 text-base font-extrabold text-[var(--text-primary)]">
+                  {t("profileImpactTitle")}
+                </h3>
+                <p className="mt-1 mb-3 text-xs text-[var(--text-secondary)]">
+                  {t("profileImpactDesc")}
+                </p>
+
+                <div className="mb-3 flex items-baseline gap-2">
+                  <span className="text-3xl font-black text-[var(--brand-primary)]">
+                    {eligibleCount}
+                  </span>
+                  <span className="text-sm font-bold text-[var(--text-secondary)]">
+                    / {OPPORTUNITIES_DATA.length} {t("navOpportunities")}
+                  </span>
+                </div>
+
+                <div className="mb-4 rounded-xl border border-[var(--border-color)] bg-[var(--bg-subtle)] p-3 text-xs font-semibold text-[var(--text-primary)]">
+                  {state.profile.fullName || "Student"} • {state.profile.educationLevel} •{" "}
+                  {formatINR(state.profile.annualIncome)} {t("perYear")} • {state.profile.cityTier}
+                </div>
+
+                <div className="mb-4">
+                  <div className="mb-1.5 text-xs font-bold uppercase tracking-wide text-[var(--text-secondary)]">
+                    {t("unlockedSpecialTitle")}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(state.profile.specialCategories || []).length === 0 ? (
+                      <span className="text-xs text-[var(--text-muted)]">—</span>
+                    ) : (
+                      (state.profile.specialCategories || []).map((id) => {
+                        const meta = SPECIAL_CATEGORIES.find((c) => c.id === id);
+                        if (!meta) return null;
+                        return (
+                          <span
+                            key={id}
+                            className="rounded-full border border-[var(--brand-primary)] bg-[var(--bg-accent-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--brand-primary)]"
+                          >
+                            {meta.icon} {state.lang === "hi" ? meta.hi : meta.en}
+                          </span>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => navigate("opportunities")}
+                  className="inline-flex min-h-10 w-full cursor-pointer items-center justify-center rounded-lg border-0 bg-[var(--brand-primary)] px-4 py-2 text-sm font-bold text-white hover:bg-[var(--brand-primary-hover)] high-contrast:text-black"
+                >
+                  {t("heroBtnExplore")} ({eligibleCount}) →
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
+
+        {/* PAGE 3: LITE OPPORTUNITIES EXPLORER */}
+        {activePage === "opportunities" && (
           <section aria-labelledby="feedHeading">
-            <div className="mb-3.5 flex flex-col gap-2.5">
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mb-4 rounded-2xl border-[1.5px] border-[var(--border-color)] bg-[var(--bg-surface)] p-4 shadow-sm high-contrast:shadow-none">
+              <div className="mb-3 flex flex-col gap-2.5 md:flex-row md:items-center md:justify-between">
                 <h2 id="feedHeading" className="m-0 text-lg font-extrabold text-[var(--text-primary)]">
-                  {t("feedTitle")}
+                  {t("feedTitle")} ({rankedOpportunities.length})
                 </h2>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t("searchPlaceholder")}
+                    className="min-w-[200px] flex-1 rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-page)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] sm:flex-initial sm:text-sm"
+                  />
+
                   <button
                     type="button"
                     aria-pressed={Boolean(state.eligibleOnly)}
                     onClick={() =>
                       setState((prev) => ({ ...prev, eligibleOnly: !prev.eligibleOnly }))
                     }
-                    className={`cursor-pointer rounded-md border-[1.5px] px-2.5 py-1 text-xs font-bold transition-colors ${
+                    className={`cursor-pointer rounded-md border-[1.5px] px-2.5 py-1.5 text-xs font-bold transition-colors ${
                       state.eligibleOnly
                         ? "border-[var(--success)] bg-[var(--bg-success-soft)] text-[var(--success)] high-contrast:border-[#ffeb3b] high-contrast:bg-[#ffeb3b] high-contrast:text-black"
                         : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                     }`}
                   >
-                    {state.eligibleOnly ? "✓ " : ""}{t("eligibleOnlyLabel")}
+                    {state.eligibleOnly ? "✓ " : ""}
+                    {t("eligibleOnlyLabel")}
                   </button>
 
                   <label className="flex items-center gap-1.5 text-xs font-bold text-[var(--text-secondary)]">
@@ -401,7 +547,7 @@ export default function App() {
                     <select
                       value={state.sortBy || "match"}
                       onChange={(e) => setState((prev) => ({ ...prev, sortBy: e.target.value }))}
-                      className="rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-xs font-bold text-[var(--text-primary)]"
+                      className="rounded-md border-[1.5px] border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1.5 text-xs font-bold text-[var(--text-primary)]"
                     >
                       <option value="match">{t("sortMatch")}</option>
                       <option value="deadline">{t("sortDeadline")}</option>
@@ -427,7 +573,7 @@ export default function App() {
                       type="button"
                       onClick={() => setState((prev) => ({ ...prev, activeCategory: cat.id }))}
                       aria-pressed={active}
-                      className={`cursor-pointer rounded-full border-[1.5px] px-3 py-1.5 text-xs font-bold transition-colors sm:text-sm ${
+                      className={`cursor-pointer rounded-full border-[1.5px] px-3 py-1 text-xs font-bold transition-colors sm:text-sm ${
                         active
                           ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-white high-contrast:border-[#ffeb3b] high-contrast:bg-[#ffeb3b] high-contrast:text-black"
                           : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
@@ -440,39 +586,75 @@ export default function App() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-4">
-              {rankedOpportunities.length === 0 ? (
-                <div className="rounded-2xl border-[1.5px] border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center">
-                  <h3 className="m-0 mb-1 text-base font-extrabold text-[var(--text-primary)]">
-                    {t("emptyFilterTitle")}
-                  </h3>
-                  <p className="m-0 text-sm text-[var(--text-secondary)]">
-                    {t("emptyFilterDesc")}
-                  </p>
-                </div>
-              ) : (
-                rankedOpportunities.map(({ opp, evalResult }) => (
+            {rankedOpportunities.length === 0 ? (
+              <div className="rounded-2xl border-[1.5px] border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-8 text-center">
+                <h3 className="m-0 mb-1 text-base font-extrabold text-[var(--text-primary)]">
+                  {t("emptyFilterTitle")}
+                </h3>
+                <p className="m-0 text-sm text-[var(--text-secondary)]">{t("emptyFilterDesc")}</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {rankedOpportunities.map(({ opp, evalResult }) => (
                   <OpportunityCard
                     key={opp.id}
                     opp={opp}
                     evalResult={evalResult}
                     cardState={
-                      state.oppState[opp.id] || { status: "Saved", checkedDocs: [], mentorSlot: null }
+                      state.oppState[opp.id] || {
+                        status: "Saved",
+                        checkedDocs: [],
+                        mentorSlot: null
+                      }
                     }
                     lang={state.lang}
-                    onToggleDoc={handleToggleDoc}
+                    onInspect={setDetailOppId}
                     onApplyOneClick={handleApplyOneClick}
-                    onAdvanceReview={handleAdvanceReview}
-                    onBookMentor={handleOpenMentorModal}
                     t={t}
                   />
-                ))
-              )}
-            </div>
+                ))}
+              </div>
+            )}
           </section>
-        </div>
+        )}
+
+        {/* PAGE 4: TRACKER & JUDGE INFO */}
+        {activePage === "tracker" && (
+          <TrackerAboutPage
+            evaluatedAll={evaluatedAll}
+            oppState={state.oppState}
+            lang={state.lang}
+            onInspect={setDetailOppId}
+            onAdvanceReview={handleAdvanceReview}
+            onNavigate={navigate}
+            t={t}
+          />
+        )}
       </main>
 
+      {/* Interactive Detail & Document Readiness Drawer/Modal */}
+      <OpportunityDetailModal
+        opp={activeDetailItem?.opp || null}
+        evalResult={activeDetailItem?.evalResult || null}
+        cardState={
+          activeDetailItem
+            ? state.oppState[activeDetailItem.opp.id] || {
+                status: "Saved",
+                checkedDocs: [],
+                mentorSlot: null
+              }
+            : null
+        }
+        lang={state.lang}
+        onClose={() => setDetailOppId(null)}
+        onToggleDoc={handleToggleDoc}
+        onApplyOneClick={handleApplyOneClick}
+        onAdvanceReview={handleAdvanceReview}
+        onBookMentor={handleOpenMentorModal}
+        t={t}
+      />
+
+      {/* 15-Min Alumni / Mentor Review Modal */}
       <MentorModal
         opportunity={activeModalOpp}
         lang={state.lang}
@@ -485,7 +667,7 @@ export default function App() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-4 bottom-4 left-4 z-50 rounded-xl border-2 border-[var(--border-strong)] bg-[var(--text-primary)] px-4 py-3 text-sm font-semibold text-[var(--bg-surface)] shadow-lg high-contrast:shadow-none sm:left-auto sm:max-w-[360px]"
+          className="fixed right-4 bottom-4 left-4 z-[60] rounded-xl border-2 border-[var(--border-strong)] bg-[var(--text-primary)] px-4 py-3 text-sm font-semibold text-[var(--bg-surface)] shadow-lg high-contrast:shadow-none sm:left-auto sm:max-w-[360px]"
         >
           {toastMsg}
         </div>
